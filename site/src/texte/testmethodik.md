@@ -17,7 +17,6 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 
 - Längen messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II.
 - Durchmesser messe ich mit einem digitalen Messschieber.
-- Einige Durchmesser und die Lochdurchmesser habe ich aus einem Foto vermessen. Der Vergleichstest sagt das bei jedem Durchmesser.
 - Zu Toleranzen mache ich keine Angabe, weil ich dafür keine Quelle habe.
 
 **Begriffe:**
@@ -48,7 +47,7 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 | Linkshänder | Anzahl der scharfen Kanten am Striker (Regel: mindestens zwei) | Ja |
 | Kindereignung | Gesamtlänge des Stabs (Regel: mindestens 20 cm) | Ja |
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
-| Maße ohne Zündtest (Stäbe, Striker, Sets) | Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber, Foto | cm, mm |
+| Maße ohne Zündtest (Stäbe, Striker, Sets) | Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber | cm, mm |
 
 In der Vergleichsübersicht stehen nur Werte aus diesen Messungen.
 

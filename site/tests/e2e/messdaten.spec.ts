@@ -4,7 +4,9 @@
 // - Nothing the site delivers (every page, the 404 page, the Markdown versions, llms.txt, RSS, sitemaps, scripts,
 //   styles) carries the internal provenance of the measurement file: program names (Notion), photo names (IMG_0824),
 //   the file's own labels ("Datenbasis", "Legende, Datenstand", "laut Notiz", "laut Rangliste"), spreadsheet names
-//   (.xlsx) or the key herkunft_intern. The product files keep it for traceability only. And no page has a schema.org
+//   (.xlsx) or the key herkunft_intern. The product files keep it for traceability only. Nor does any delivered text
+//   name a photo as the origin of a dimension („aus einem Foto vermessen“, „aus Foto“ ...; operator, 2 January 2027:
+//   he measured the diameters and holes himself). And no page has a schema.org
 //   Product or Review for a product with measurements alone: only a product with a test of its own (`eigenerTest` in
 //   src/content/produkte, none on 11 December 2026) may have one. Nor does any delivered text say that the ignition
 //   tests are not published yet (operator's decision of 17 December 2026; the patterns, and the branches the real data
@@ -128,6 +130,15 @@ const INTERN = [
   /Feuerstahl_Messungen/,
 ];
 
+/**
+ * A photo as the origin of a dimension, as the site said it until 2 January 2027 (the operator then confirmed that he
+ * measured the diameters and holes himself; the photo shows his measurement sheet): the line and the sentences of the
+ * comparison pages, the mark of the product page, the test method (its list and the instruments of its table), the
+ * caption of the table of holes and the chart in the article on the cord, the calculator.
+ */
+const FOTO_HERKUNFT =
+  /\b(?:aus (?:einem )?Foto|Foto vermessen|from (?:a )?photo)\b|Messschieber, Foto|callipers, photo/gi;
+
 /** The products of src/content/produkte (as the collection reads them: no file starting with _). */
 const ORDNER = new URL('../../src/content/produkte/', import.meta.url);
 /** The products by id (file name without .json). */
@@ -169,7 +180,7 @@ const knoten = (x: unknown): Knoten[] =>
 const typVon = (k: Knoten) => [k['@type']].flat().map(String);
 
 test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL }, () => {
-  test('no delivered text carries the internal provenance; no Product or Review for products with measurements alone', async ({
+  test('no delivered text carries the internal provenance or names a photo as the origin of a dimension; no Product or Review for products with measurements alone', async ({
     crawl,
   }) => {
     // Control: the measurements are there, the crawl has the pages, Markdown versions and llms.txt.
@@ -189,6 +200,27 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
       }),
     );
     expect(funde, 'internal provenance in delivered texts').toEqual([]);
+
+    // No delivered text names a photo as the origin of a dimension (operator, 2 January 2027), pages, Markdown
+    // versions, llms.txt and the charts included; the mechanism for a product with a photo: the unit tests, with
+    // changed data. Control: the pattern finds what the site said before.
+    expect(
+      [
+        'Die Lochdurchmesser habe ich aus einem Foto vermessen.',
+        'I measured some hole diameters from a photo.',
+        '12,7 mm (aus Foto)',
+        'Aus einem Foto vermessen.',
+        'Folding rule of accuracy class II, digital callipers, photo',
+        'Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber, Foto',
+      ].filter((alt) => !new RegExp(FOTO_HERKUNFT.source, 'i').test(alt)),
+      'old wordings the pattern misses (control)',
+    ).toEqual([]);
+    const fotos = texte.flatMap((a) =>
+      [...a.text!.matchAll(FOTO_HERKUNFT)].map(
+        (m) => `${pfad(a.url)}: ${a.text!.slice(Math.max(0, m.index - 40), m.index + 40)}`,
+      ),
+    );
+    expect(fotos, 'a photo as the origin of a dimension in delivered texts').toEqual([]);
 
     const falsch = html.flatMap((a) =>
       [...a.text!.matchAll(LD)]

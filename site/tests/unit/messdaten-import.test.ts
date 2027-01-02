@@ -6,7 +6,18 @@
 // Names that only contain "alter" or "name" inside another word ("Alternativ", "Schalter", "Gestalter", "Markenname")
 // pass. It stops as well, with a message "Import stopped: ..." that names row and column and without a traceback, on a
 // cell it cannot use: an empty length the arithmetic needs, text in a number cell, a number of edges that is not whole;
-// and when the sheet "Legende" no longer names a date it uses. The date of the volume it does not use. Checked with
+// and when the sheet "Legende" no longer names a date it uses or no longer names the hole diameters with the photo
+// („Lochdurchmesser: Foto“, with no name of a photo or with IMG_0824, dates dd.mm.yyyy after it allowed; any other name
+// stops it: IMG_0999, DSC_0123, 20261122_101500.jpg, IMG_08245, a second name after IMG_0824).
+// The operator's confirmation of 2 January 2027 covers the photo IMG_0824 of his measurement sheet (handed over on
+// 22 November 2026) and nothing else: the column „Quelle Durchmesser“ of a rod with a diameter knows „eigene Messung“
+// (10 November 2026), „eigene Messung, Foto IMG_0824“ (`eigene-messung`, 22 November 2026, the confirmation behind it in
+// herkunft_intern) and a photo alone that is not IMG_0824, without a name („Foto“) or with another one („Foto
+// DSC_0123“): `foto`, no date, its source without the confirmation. Anything else stops the import with the rod and the
+// text found: „Foto IMG_0824“ alone (the measurement sheet without „eigene Messung“), another photo with „eigene
+// Messung“, an empty cell. A rod without a diameter gets no date, origin or source of it (the source is not read). Every
+// hole diameter is `eigene-messung`. The workbooks of these cases: ZELLEN (stops) and VARIANTEN (imports).
+// The date of the volume it does not use. Checked with
 // small synthetic workbooks built here: one valid workbook (a rod, a striker and their set, the values of the Ember Rock
 // XXL with floating point leftovers) as the control, the same workbook with a sheet or a column of personal data added,
 // and the same workbook with a harmless column added, which must import exactly like the control. A column added after
@@ -218,6 +229,13 @@ const V_NUTZBAR = 'Volumen aus nutzbarer Stablänge und gemessenem Durchmesser b
 /** Added to a photo named as the source of the lengths (operator's confirmation of 11 December 2026). */
 const BESTAETIGT =
   '(Spalte Quelle Längen; vom Betreiber am 11.12.2026 bestätigt: Längen wie bei den anderen Stäben gemessen, nicht aus dem Foto)';
+/**
+ * The operator's confirmation of 2 January 2027 behind the photo the file names for a diameter ("eigene Messung, Foto
+ * IMG_0824") and for the hole diameters: his own measurements, the photo shows his measurement sheet.
+ */
+const MESSBLATT = 'vom Betreiber am 02.01.2027 bestätigt: selbst gemessen, das Foto zeigt sein Messblatt';
+const DURCHMESSER_MESSBLATT = `eigene Messung, Foto IMG_0824 (${MESSBLATT})`;
+const LOCH_MESSBLATT = `Foto IMG_0824 (Legende, Datenstand; ${MESSBLATT})`;
 
 /** What the script writes for the valid workbook (the values of src/content/produkte/*-ember-rock-xxl.json). */
 const ERWARTET = {
@@ -243,7 +261,8 @@ const ERWARTET = {
     herstellerangaben: {},
     messungen: {
       tester: 'Funken & Stahl',
-      stand: { laengen: '2026-11-21' },
+      // "eigene Messung, Foto IMG_0824": the diameter with the day the photo of the measurement sheet was handed over.
+      stand: { laengen: '2026-11-21', durchmesser: '2026-11-22' },
       bauart: 'blanker-stab',
       gesamtlaenge_cm: 15.3,
       nutzbare_stablaenge_cm: 8.9,
@@ -254,16 +273,16 @@ const ERWARTET = {
       griffstrecke_max_cm: 11.4,
       rundungsrest_cm: 0,
       durchmesser_mm: 12.79,
-      durchmesser_herkunft: 'foto',
+      durchmesser_herkunft: 'eigene-messung',
       loch_mm: 3.94,
-      loch_herkunft: 'foto',
+      loch_herkunft: 'eigene-messung',
       volumen_cm3: 19.66,
       // Its note in the file was only the sentence on the volume basis: no note left.
       herkunft_intern: {
         laengen: `Foto IMG_0824 ${BESTAETIGT}`,
         volumen: V_GESAMT,
-        durchmesser: 'eigene Messung, Foto IMG_0824',
-        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+        durchmesser: DURCHMESSER_MESSBLATT,
+        loch: LOCH_MESSBLATT,
       },
     },
   },
@@ -280,7 +299,7 @@ const ERWARTET = {
       scharfe_kanten: 1,
       kantenlaenge_cm: 2.5,
       loch_mm: 6.74,
-      loch_herkunft: 'foto',
+      loch_herkunft: 'eigene-messung',
     },
   },
 };
@@ -306,6 +325,14 @@ function mitZelle(blatt: string, spalte: string, wert: string | number | null): 
   const i = neu[blatt][0].indexOf(spalte);
   if (i < 0) throw new Error(`no column "${spalte}" in "${blatt}"`);
   neu[blatt][1][i] = wert;
+  return neu;
+}
+
+/** The valid workbook whose "Legende" names the hole diameters as „Lochdurchmesser: Foto<rest>“ (its end there). */
+function mitLochFoto(rest: string): Mappe {
+  const neu = structuredClone(GUELTIG);
+  if (!String(neu.Legende[1][1]).endsWith('Lochdurchmesser: Foto')) throw new Error('the "Legende" of GUELTIG changed');
+  neu.Legende[1][1] = `${String(neu.Legende[1][1])}${rest}`;
   return neu;
 }
 
@@ -417,7 +444,7 @@ const ERWARTET_ZWEI = {
       scharfe_kanten: 2,
       kantenlaenge_cm: 2,
       loch_mm: 4.84,
-      loch_herkunft: 'foto',
+      loch_herkunft: 'eigene-messung',
       notiz: 'Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten.',
       notiz_en:
         'Stand-in striker for the Silent Bushcraft XXXL, which comes without a striker. Very stable and hard edges.',
@@ -436,7 +463,7 @@ const ERWARTET_ZWEI = {
       scharfe_kanten: 4,
       kantenlaenge_cm: 0.8,
       loch_mm: 7.3,
-      loch_herkunft: 'foto',
+      loch_herkunft: 'eigene-messung',
       notiz: 'Rastet im Griff ein.',
       notiz_en: 'Clicks into the handle.',
     },
@@ -481,12 +508,12 @@ const ERWARTET_ZWEI = {
       durchmesser_mm: 9.92,
       durchmesser_herkunft: 'eigene-messung',
       loch_mm: 4.37,
-      loch_herkunft: 'foto',
+      loch_herkunft: 'eigene-messung',
       volumen_cm3: 7.73,
       herkunft_intern: {
         laengen: 'Datenbasis, Beobachtungen',
         durchmesser: 'eigene Messung',
-        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+        loch: LOCH_MESSBLATT,
       },
     },
   },
@@ -496,7 +523,7 @@ const ERWARTET_ZWEI = {
     herstellerangaben: {},
     messungen: {
       tester: 'Funken & Stahl',
-      stand: { laengen: '2026-11-21' },
+      stand: { laengen: '2026-11-21', durchmesser: '2026-11-22' },
       bauart: 'blanker-stab',
       gesamtlaenge_cm: 20.3,
       nutzbare_stablaenge_cm: 11,
@@ -507,17 +534,17 @@ const ERWARTET_ZWEI = {
       griffstrecke_max_cm: 12,
       rundungsrest_cm: 0.3,
       durchmesser_mm: 12.71,
-      durchmesser_herkunft: 'foto',
+      durchmesser_herkunft: 'eigene-messung',
       loch_mm: 4.07,
-      loch_herkunft: 'foto',
+      loch_herkunft: 'eigene-messung',
       volumen_cm3: 25.76,
       notiz: 'Rundungsrest 0,3 cm.',
       notiz_en: 'Rounding difference 0.3 cm.',
       herkunft_intern: {
         laengen: `Foto IMG_0824 ${BESTAETIGT}`,
         volumen: V_GESAMT,
-        durchmesser: 'eigene Messung, Foto IMG_0824',
-        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+        durchmesser: DURCHMESSER_MESSBLATT,
+        loch: LOCH_MESSBLATT,
       },
     },
   },
@@ -527,7 +554,7 @@ const ERWARTET_ZWEI = {
     herstellerangaben: {},
     messungen: {
       tester: 'Funken & Stahl',
-      stand: { laengen: '2026-11-21' },
+      stand: { laengen: '2026-11-21', durchmesser: '2026-11-22' },
       bauart: 'buchenholzgriff',
       gesamtlaenge_cm: 23.3,
       nutzbare_stablaenge_cm: 11.7,
@@ -538,14 +565,14 @@ const ERWARTET_ZWEI = {
       griffstrecke_max_cm: 11.5,
       rundungsrest_cm: 0.1,
       durchmesser_mm: 12.9,
-      durchmesser_herkunft: 'foto',
+      durchmesser_herkunft: 'eigene-messung',
       volumen_cm3: 15.29,
       notiz: 'Kein Schnurloch. Rundungsrest 0,1 cm.',
       notiz_en: 'No cord hole. Rounding difference 0.1 cm.',
       herkunft_intern: {
         laengen: `Foto IMG_0824 ${BESTAETIGT}`,
         volumen: V_NUTZBAR,
-        durchmesser: 'eigene Messung, Foto IMG_0824',
+        durchmesser: DURCHMESSER_MESSBLATT,
       },
     },
   },
@@ -661,6 +688,135 @@ const ZELLEN: { fall: string; mappe: Mappe; meldung: string }[] = [
       ],
     },
     meldung: 'sheet "Legende", "Datenstand": the date 21.11.2026 (laengen) is not named any more',
+  },
+  {
+    // The operator's confirmation of 2 January 2027 covers the hole diameters the file names with the photo of his
+    // measurement sheet: a "Legende" that no longer does needs a new look first.
+    fall: 'a "Legende" that no longer names the hole diameters with the photo',
+    mappe: {
+      ...structuredClone(GUELTIG),
+      Legende: [
+        ['Begriff', 'Bedeutung'],
+        [
+          'Datenstand',
+          'Längen 21.11.2026, Durchmesser 10.11.2026, Volumen 13.11.2026, Griffe 22.11.2026, Kanten 29.09.2026',
+        ],
+      ],
+    },
+    meldung:
+      'sheet "Legende", "Datenstand": hole diameters are no longer named with the photo of the measurement sheet',
+  },
+  // The confirmation covers the photo IMG_0824 only: any other name of a photo stops the import, of the form
+  // letters_digits or not, a longer number that starts like IMG_0824, and a second name after IMG_0824.
+  ...[' IMG_0999', ' DSC_0123', ' 20261122_101500.jpg', ' IMG_08245', ' IMG_0824, IMG_0999'].map((rest) => ({
+    // the name first: the title of the test keeps only the start of the case
+    fall: `„Foto${rest}“ for the hole diameters in the "Legende"`,
+    mappe: mitLochFoto(rest),
+    meldung:
+      'sheet "Legende", "Datenstand": hole diameters are no longer named with the photo of the measurement sheet',
+  })),
+  // "Quelle Durchmesser" of a rod with a diameter: only "eigene Messung", "eigene Messung, Foto IMG_0824" and a photo
+  // alone are known (2 January 2027).
+  {
+    fall: 'another photo with "eigene Messung" as the source of a diameter',
+    mappe: mitZelle('Stäbe', 'Quelle Durchmesser', 'eigene Messung, Foto IMG_0999'),
+    meldung:
+      'rod "Ember Rock XXL", column "Quelle Durchmesser": unknown origin of the diameter: "eigene Messung, Foto IMG_0999"',
+  },
+  {
+    fall: 'an empty source of a diameter',
+    mappe: mitZelle('Stäbe', 'Quelle Durchmesser', null),
+    meldung: 'rod "Ember Rock XXL", column "Quelle Durchmesser": unknown origin of the diameter: ""',
+  },
+  {
+    // The measurement sheet without "eigene Messung": not a photo alone.
+    fall: 'the photo IMG_0824 alone as the source of a diameter',
+    mappe: mitZelle('Stäbe', 'Quelle Durchmesser', 'Foto IMG_0824'),
+    meldung: 'rod "Ember Rock XXL", column "Quelle Durchmesser": unknown origin of the diameter: "Foto IMG_0824"',
+  },
+];
+
+/**
+ * The valid workbook whose rod names `quelle`, a photo alone that is not IMG_0824, as the source of its diameter, and what
+ * the script writes for it: the diameter stays "foto", without a date, its source as the file names it, without the
+ * operator's confirmation. Everything else as for the valid one (VARIANTEN).
+ */
+function nurFoto(quelle: string): { mappe: Mappe; erwartet: Record<string, unknown> } {
+  const stab = ERWARTET['stab-ember-rock-xxl.json'];
+  return {
+    mappe: mitZelle('Stäbe', 'Quelle Durchmesser', quelle),
+    erwartet: {
+      ...ERWARTET,
+      'stab-ember-rock-xxl.json': {
+        ...stab,
+        messungen: {
+          ...stab.messungen,
+          stand: { laengen: '2026-11-21' },
+          durchmesser_herkunft: 'foto',
+          herkunft_intern: { ...stab.messungen.herkunft_intern, durchmesser: quelle },
+        },
+      },
+    },
+  };
+}
+/** A photo with another name than that of the measurement sheet, and one without a name. */
+const NUR_FOTO = nurFoto('Foto DSC_0123');
+const FOTO_OHNE_NAMEN = nurFoto('Foto');
+
+/** The valid workbook with the rod without a diameter; its source names something unknown, which is then not read. */
+const OHNE_DURCHMESSER: Mappe = mitZelle('Stäbe', 'Durchmesser (mm)', null);
+OHNE_DURCHMESSER['Stäbe'][1][OHNE_DURCHMESSER['Stäbe'][0].indexOf('Quelle Durchmesser')] = 'unbekannt';
+const {
+  durchmesser_mm: _mm,
+  durchmesser_herkunft: _herkunft,
+  ...OHNE_DURCHMESSER_MESSUNGEN
+} = ERWARTET['stab-ember-rock-xxl.json'].messungen;
+const { durchmesser: _intern, ...OHNE_DURCHMESSER_INTERN } = OHNE_DURCHMESSER_MESSUNGEN.herkunft_intern;
+
+/**
+ * Workbooks that import like the valid one but for the files given: a photo alone that is not IMG_0824 as the source of
+ * the diameter (with another name, without a name), a rod without a diameter (no date, no origin, no source of it), and
+ * a "Legende" that names the photo IMG_0824 of the measurement sheet for the hole diameters, also with a date after it.
+ */
+const VARIANTEN: { fall: string; name: string; mappe: Mappe; erwartet: Record<string, unknown> }[] = [
+  { fall: 'a photo DSC_0123 alone as the source of the diameter', name: 'nurFoto', ...NUR_FOTO },
+  { fall: 'a photo without a name as the source of the diameter', name: 'fotoOhneNamen', ...FOTO_OHNE_NAMEN },
+  {
+    fall: 'a rod without a diameter',
+    name: 'ohneDurchmesser',
+    mappe: OHNE_DURCHMESSER,
+    erwartet: {
+      ...ERWARTET,
+      'stab-ember-rock-xxl.json': {
+        ...ERWARTET['stab-ember-rock-xxl.json'],
+        messungen: {
+          ...OHNE_DURCHMESSER_MESSUNGEN,
+          stand: { laengen: '2026-11-21' },
+          herkunft_intern: OHNE_DURCHMESSER_INTERN,
+        },
+      },
+    },
+  },
+  {
+    fall: 'a "Legende" that names the photo IMG_0824 for the hole diameters',
+    name: 'legendeMessblatt',
+    mappe: {
+      ...structuredClone(GUELTIG),
+      Legende: [
+        ['Begriff', 'Bedeutung'],
+        [
+          'Datenstand',
+          'Längen 21.11.2026, Durchmesser 10.11.2026, Volumen 13.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto IMG_0824',
+        ],
+      ],
+    },
+    erwartet: ERWARTET,
+  },
+  {
+    fall: 'a "Legende" with a date after the photo IMG_0824 of the hole diameters',
+    name: 'legendeDatum',
+    mappe: mitLochFoto(' IMG_0824, Griffe 22.11.2026'),
+    erwartet: ERWARTET,
   },
 ];
 
@@ -858,6 +1014,7 @@ beforeAll(async () => {
   ordner = mkdtempSync(join(tmpdir(), 'messdaten-import-'));
   const faelle: [string, Mappe][] = [
     ['gueltig', GUELTIG],
+    ...VARIANTEN.map((v): [string, Mappe] => [v.name, v.mappe]),
     ['zwei', ZWEI_STAEBE],
     ['harmlos', HARMLOS_MAPPE],
     ['annahme', ANNAHME],
@@ -924,6 +1081,24 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
   it('expects what src/content/produkte holds: the committed files are the output of the script', () => {
     for (const [datei, inhalt] of Object.entries({ ...ERWARTET, ...ERWARTET_ZWEI }))
       expect(JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8')), datei).toEqual(inhalt);
+  });
+
+  it('"eigene Messung, Foto IMG_0824" (only that photo, the measurement sheet) is an own measurement of 22 November 2026 with the confirmation; another photo alone stays "foto" without a date (2 January 2027)', () => {
+    // The valid workbook: "eigene Messung, Foto IMG_0824" (checked whole in the first test), spelled out.
+    const lies = (name: string) =>
+      JSON.parse(readFileSync(join(laeufe.get(name)!.aus, 'stab-ember-rock-xxl.json'), 'utf8')).messungen;
+    const eigen = lies('gueltig');
+    expect([eigen.durchmesser_herkunft, eigen.stand.durchmesser, eigen.herkunft_intern.durchmesser]).toEqual([
+      'eigene-messung',
+      '2026-11-22',
+      DURCHMESSER_MESSBLATT,
+    ]);
+    // Another photo alone (the whole files: VARIANTEN): the rod's diameter "foto", no date, the photo without the
+    // confirmation.
+    const foto = lies('nurFoto');
+    expect(foto.durchmesser_herkunft).toBe('foto');
+    expect(Object.keys(foto.stand), 'dates of the rod').toEqual(['laengen']);
+    expect(foto.herkunft_intern.durchmesser).toBe('Foto DSC_0123');
   });
 
   it('runs without the date of the volume in the "Legende" and writes no such date', () => {
@@ -999,6 +1174,10 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
     // Control: the rest of the set is as before, its note gone.
     expect(set.freie_laenge_cm).toBe(36);
     expect(Object.keys(set)).not.toContain('notiz');
+  });
+
+  it.each(VARIANTEN)('imports $fall like the valid workbook but for the files it changes', ({ name, erwartet }) => {
+    wieErwartet(laeufe.get(name)!, erwartet);
   });
 
   it(`imports a workbook with the columns ${HARMLOS.map(([, spalte]) => `"${spalte}"`).join(', ')} like the valid one`, () => {

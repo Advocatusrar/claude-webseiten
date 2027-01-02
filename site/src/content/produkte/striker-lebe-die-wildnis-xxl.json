@@ -14,7 +14,7 @@
     "scharfe_kanten": 4,
     "kantenlaenge_cm": 9,
     "loch_mm": 4.76,
-    "loch_herkunft": "foto",
+    "loch_herkunft": "eigene-messung",
     "notiz": "Ein Teil der Kanten liegt im Griffbereich.",
     "notiz_en": "Some of the edges lie within the handle area."
   }

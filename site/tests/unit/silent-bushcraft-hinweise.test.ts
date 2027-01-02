@@ -19,9 +19,11 @@
 //     Sharpal 129N has no hole (no `loch_mm`, no paracord on it, its note says so), the set has no cord
 //     (`schnurmessung: keine-schnur`); it is the only set whose rod has no hole, so the row names every set this
 //     applies to; the set is rated child-friendly;
-// (5) stand and updatedDate 1 January 2027 in the four articles; the marker of the operator on both articles on paracord
-//     with the date of this approval („Änderungen freigegeben am 2026-12-28 und 2027-01-01“), once, in the front matter
-//     only, the fields read as before; the articles on children without a marker (none was approved for them);
+// (5) stand and updatedDate 1 January 2027 in the articles on children; in both articles on paracord 2 January 2027
+//     (the operator's confirmation of that day: the holes of the table are his own measurements) and the marker of the
+//     operator with the date of this approval and of that change („Änderungen freigegeben am 2026-12-28, 2027-01-01 und
+//     2027-01-02“), once, in the front matter only, the fields read as before; the articles on children without a marker
+//     (none was approved for them);
 // (6) one row of docs/glossar.md pairs each German sentence (link words without the target) with its English one.
 // The delivered pages: sprachen.spec.ts, ich-form.spec.ts, technik.spec.ts, tabellen-anzeige.spec.ts; the link and its
 // anchor in the build: scripts/check-site.mjs (npm test); the links of the Markdown versions: email.spec.ts.
@@ -38,7 +40,7 @@ const DOCS = new URL('../../../docs/', import.meta.url);
 const SET = 'set-silent-bushcraft-xxxl-sharpal-129n';
 const NAME = 'Silent Bushcraft XXXL';
 const MARKIERUNG =
-  '# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.';
+  '# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28, 2027-01-01 und 2027-01-02): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.';
 
 interface Schnur {
   sammlung: Sammlung;
@@ -206,14 +208,14 @@ describe.each(['de', 'en'] as const)('the exception for children in the article 
     }
   });
 
-  it('the marker of the operator names the approval of 1 January 2027, once, in the front matter only; stand and updatedDate 1 January 2027', () => {
+  it('the marker of the operator names the approvals of 28 December 2026, 1 and 2 January 2027, once, in the front matter only; stand and updatedDate 2 January 2027', () => {
     expect(
       q.kopf.split(/\r?\n/).filter((z) => /TEXT VOM BETREIBER/.test(z)),
       'the marker',
     ).toEqual([MARKIERUNG]);
     expect(q.roh.split('TEXT VOM BETREIBER').length - 1, 'once in the file').toBe(1);
     expect([q.daten.title, q.daten.draft ?? false], 'the fields as before').toEqual([f.titel, false]);
-    expect([tag(q.daten.stand), tag(q.daten.updatedDate)]).toEqual(['2027-01-01', '2027-01-01']);
+    expect([tag(q.daten.stand), tag(q.daten.updatedDate)]).toEqual(['2027-01-02', '2027-01-02']);
   });
 });
 

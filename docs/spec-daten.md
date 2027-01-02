@@ -1,7 +1,7 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.8
+Version: 1.9
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
 Set, nach der Gesamtplatzierung sortiert). Auf der Karte stehen sichtbar die Gesamtplatzierung, die nutzbare
@@ -59,6 +59,10 @@ Import-Skript behalten `mindestschnur_cm`, wie beim Volumen. Der Puffer bleibt. 
 berechnet und noch nicht in der Praxis geprüft. Er sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Wie viel
 Schnur du beim Zurückziehen des Stabs brauchst, sagt er nicht.“ Pullback-Messungen liefert der Betreiber nach; die Website nennt
 dafür keinen Termin.
+Änderung 1.9, Bestätigung des Betreibers am 02.01.2027: Die Durchmesser von Ödland, Ember Rock, Newaner und Silent Bushcraft
+und alle Lochdurchmesser hat der Betreiber selbst gemessen. Das „Foto IMG_0824“ der Datei zeigt das handschriftliche Messblatt,
+übermittelt am 22.11.2026. Diese Maße stehen deshalb als „eigene Messung“ in den Daten und auf der Seite (`durchmesser_herkunft`
+und `loch_herkunft`: `eigene-messung`), die vier Durchmesser mit dem Datenstand 22.11.2026. Kein Messwert ändert sich.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
@@ -165,8 +169,8 @@ Personenangaben.
 Die Begriffe stehen im Blatt „Legende“ der Datei und in `docs/glossar.md`. Auf der Seite stehen sie in der Ich-Form des
 Betreibers.
 
-- **Messmittel:** Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber. Einige
-  Durchmesser und alle Lochdurchmesser sind aus einem Foto vermessen. Keine Angabe zu Toleranzen ohne Quelle.
+- **Messmittel:** Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber. Keine
+  Angabe zu Toleranzen ohne Quelle.
 - **Berechnet:** Rechenwert aus gemessenen Werten, nicht selbst gemessen. Berechnet sind Griffstrecke,
   Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur (diese nur in den Daten).
 - **Volumen:** Die Datei hat ein berechnetes Volumen je Stab. Seine Grundlage ist uneinheitlich: bei sechs Stäben die
@@ -189,15 +193,19 @@ Betreibers.
   Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ hinter der freien Schnurlänge und dem Puffer im
   Block „Schnur“, seit 1.7 auch auf der Karte beim Puffer. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
   setzt es, wenn die Notiz der Excel-Datei „Annahme für die Striker-Verlängerung“ enthält.
-- **Durchmesser aus Foto:** Jeder aus einem Foto vermessene Stabdurchmesser steht im Block „Stab“ unter „Alle Maße“
-  mit der Zeile „Herkunft Durchmesser“: „aus einem Foto vermessen“ („measured from a photo“), aus `durchmesser_herkunft: foto`.
+- **Durchmesser aus Foto:** Ein aus einem Foto vermessener Stabdurchmesser (`durchmesser_herkunft: foto`) steht im Block
+  „Stab“ unter „Alle Maße“ mit der Zeile „Herkunft Durchmesser“: „aus einem Foto vermessen“ („measured from a photo“).
+  Derzeit hat kein Produkt diese Herkunft. Das Importskript vergibt sie (ohne Datum) nur, wenn die Spalte „Quelle
+  Durchmesser“ allein ein Foto nennt: „Foto“, auch mit Bildname, aber nicht „Foto IMG_0824“. Sonst kennt es „eigene
+  Messung“ (10.11.2026) und „eigene Messung, Foto IMG_0824“ (Messblatt, 22.11.2026). Jede andere Angabe bei einem Stab mit
+  Durchmesser bricht den Import ab, ebenso ein anderer Bildname bei „Lochdurchmesser: Foto“ im Blatt „Legende“. Ohne
+  Durchmesser gibt es weder Datum noch Herkunft.
 - **Tester:** „Funken & Stahl“.
-- **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
-  bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
-  aus einem Foto. Schnur und Strikergriffe
-  22.11.2026. Strikerkanten 29.09.2026.
-- **Herkunft auf der Seite:** Ein Durchmesser aus dem Foto steht als „aus einem Foto vermessen“, alle anderen Maße
-  als „eigene Messung“. Interne Herkunftsangaben der Datei (Programme, Fotonamen, Dateinamen) stehen nur in den
+- **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben,
+  22.11.2026 bei Ödland, Ember Rock, Newaner und Silent Bushcraft. Lochdurchmesser 22.11.2026
+  (Messblatt); dafür gibt es kein Datenfeld, die Seite nennt das Datum nicht. Schnur und Strikergriffe 22.11.2026. Strikerkanten 29.09.2026.
+- **Herkunft auf der Seite:** Alle Maße sind eigene Messungen („eigene Messung“), auch die Durchmesser und
+  Lochdurchmesser, bei denen die Datei ein Foto nennt (es zeigt das Messblatt). Interne Herkunftsangaben der Datei (Programme, Fotonamen, Dateinamen) stehen nur in den
   JSON-Dateien zur Nachvollziehbarkeit und erscheinen nie auf der Seite.
 
 ## Datenmodell

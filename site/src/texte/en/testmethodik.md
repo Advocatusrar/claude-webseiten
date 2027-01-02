@@ -17,7 +17,6 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 
 - I measure lengths with a folding rule of accuracy class II.
 - I measure diameters with digital callipers.
-- I measured some diameters and the hole diameters from a photo. The comparison says so for each diameter.
 - I give no tolerances, because I have no source for them.
 
 **Terms:**
@@ -48,7 +47,7 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 | Left-handed use | Number of sharp edges on the striker (rule: at least two) | Yes |
 | Suitability for children | Overall length of the rod (rule: at least 20 cm) | Yes |
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
-| Dimensions without ignition tests (rods, strikers, sets) | Folding rule of accuracy class II, digital callipers, photo | cm, mm |
+| Dimensions without ignition tests (rods, strikers, sets) | Folding rule of accuracy class II, digital callipers | cm, mm |
 
 Only values from these measurements appear in the comparison overview.
 

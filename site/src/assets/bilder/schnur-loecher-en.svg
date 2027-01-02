@@ -24,7 +24,7 @@
   <rect class="flaeche" x="0.5" y="0.5" width="419" height="892" rx="9.5"/>
   <text class="titel" x="16" y="30">Which cord fits</text>
   <text class="titel" x="16" y="54">through the holes?</text>
-  <text class="unter" x="16" y="76"><tspan x="16" dy="0">Hole diameter in mm, on the right: rod / striker.</tspan><tspan x="16" dy="18">Measured from a photo.</tspan></text>
+  <text class="unter" x="16" y="76"><tspan x="16" dy="0">Hole diameter in mm, on the right: rod / striker.</tspan><tspan x="16" dy="18">My own measurements.</tspan></text>
   <circle class="f1" cx="23" cy="121" r="5"/>
   <text class="unter" x="38" y="126">Hole in the rod</text>
   <rect class="hohl" x="166" y="114" width="14" height="14" rx="1"/>

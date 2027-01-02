@@ -231,11 +231,20 @@ describe('nachweis(): products with own measurements per kind and the newest dat
   it('counts each kind on its own: without the sets, then without strikers and sets', () => {
     const liste = produkteAusDateien();
     ohneMessungen(liste, (p) => p.data.kategorie === 'set');
-    expect(nachweis(liste)).toMatchObject({ staebe: 12, striker: 11, sets: 0 });
+    // a striker date newer than every other: it counts while the strikers have their measurements
+    messungenVon(liste, 'striker-sharpal-129n').stand.kanten = new Date('2026-12-07');
+    const mitStriker = nachweis(liste);
+    expect({ ...mitStriker, stand: tag(mitStriker?.stand) }).toEqual({
+      staebe: 12,
+      striker: 11,
+      sets: 0,
+      stand: '2026-12-07',
+    });
     ohneMessungen(liste, (p) => p.data.kategorie === 'striker');
     const n = nachweis(liste);
-    // the rods alone: their newest date is that of the lengths
-    expect({ ...n, stand: tag(n?.stand) }).toEqual({ staebe: 12, striker: 0, sets: 0, stand: '2026-11-21' });
+    // the rods alone: their newest date is that of the diameters of the four rods from the operator's measurement
+    // sheet (22 November 2026, confirmed on 2 January 2027), after the lengths (21 November 2026)
+    expect({ ...n, stand: tag(n?.stand) }).toEqual({ staebe: 12, striker: 0, sets: 0, stand: '2026-11-22' });
   });
 
   // One date newer than all others, in each kind of date and on each category that has it.

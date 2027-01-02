@@ -40,7 +40,11 @@ What it does:
   site never shows it.
 
 Tester and the dates of the data come from the sheet "Legende" ("Datenstand"); the script checks that the dates it
-uses are named there (the date of the volume is not used, the volume is not shown).
+uses are named there (the date of the volume is not used, the volume is not shown). The operator confirmed on 2 January
+2027 that the diameters for which the file also names the photo of the measurement sheet (FOTO_MESSBLATT), and all hole
+diameters, are the operator's own measurements: the photo shows the handwritten sheet, handed over on 22 November 2026.
+Only known entries of the column "Quelle Durchmesser" are accepted (`herkunft_durchmesser()`); any other one stops the
+import, and so does another photo named for the hole diameters in the sheet "Legende".
 """
 
 import argparse
@@ -69,6 +73,9 @@ TESTER = "Funken & Stahl"
 DATEN = {
     "laengen": ("21.11.2026", "2026-11-21"),  # rods: lengths, handles, paracord extensions
     "durchmesser": ("10.11.2026", "2026-11-10"),  # rods: diameters of eight rods
+    # Rods whose "Quelle Durchmesser" is QUELLE_MESSBLATT: the day the photo of the operator's measurement
+    # sheet was handed over (the sheet "Legende" gives these diameters no date of their own).
+    "durchmesser_messblatt": ("22.11.2026", "2026-11-22"),
     # The volume has a date in the file as well, but it is not shown and the script does not need it: if it disappears
     # from the sheet "Legende", the import goes on.
     "griffe": ("22.11.2026", "2026-11-22"),  # strikers: handles; sets: cord
@@ -91,6 +98,19 @@ SPALTEN = {
         "Quelle Durchmesser", "Hinweis",
     ],
 }
+
+# The photo of the operator's measurement sheet. The operator's confirmation (BESTAETIGT_MESSBLATT, it goes into
+# `herkunft_intern`) covers this photo only: another photo stops the import behind "eigene Messung, Foto ..." and in
+# the hole diameters; another photo alone as the source of a diameter is accepted as `foto`.
+FOTO_MESSBLATT = "IMG_0824"
+BESTAETIGT_MESSBLATT = "vom Betreiber am 02.01.2027 bestätigt: selbst gemessen, das Foto zeigt sein Messblatt"
+HERKUNFT_LOCH = f"Foto {FOTO_MESSBLATT} (Legende, Datenstand; {BESTAETIGT_MESSBLATT})"
+# The known entries of the column "Quelle Durchmesser": an own measurement, an own measurement on the measurement
+# sheet, and a photo alone (with or without the name of another photo, no "eigene Messung"; the photo of the
+# measurement sheet only with "eigene Messung").
+QUELLE_MESSUNG = "eigene Messung"
+QUELLE_MESSBLATT = f"{QUELLE_MESSUNG}, Foto {FOTO_MESSBLATT}"
+QUELLE_NUR_FOTO = re.compile(rf"Foto(?! {FOTO_MESSBLATT}$)( [A-Za-z]+_?\d+)?")
 
 BAUART = {
     "separater Griff": "separater-griff",
@@ -421,8 +441,16 @@ def legende_pruefen(legende):
     for schluessel, (de, _iso) in DATEN.items():
         if de not in stand:
             raise Fehler(f'sheet "Legende", "Datenstand": the date {de} ({schluessel}) is not named any more')
-    if "Lochdurchmesser: Foto" not in stand:
-        raise Fehler('sheet "Legende", "Datenstand": hole diameters are no longer named as measured from a photo')
+    # The operator's confirmation covers the hole diameters the file names with the photo of the measurement sheet. A
+    # file that says something else about them needs a new look before they are written as own measurements.
+    # The text behind the phrase may name the photo of the measurement sheet and dates, but no other photo name: apart
+    # from that name and dates there must be no digit behind the phrase.
+    nach_loch = re.findall(r"Lochdurchmesser: Foto([^;\n]*)", stand)
+    rest = [re.sub(rf"{FOTO_MESSBLATT}|\d+\.\d+\.\d{{4}}", "", t) for t in nach_loch]
+    if not nach_loch or any(re.search(r"\d", t) for t in rest):
+        raise Fehler(
+            'sheet "Legende", "Datenstand": hole diameters are no longer named with the photo of the measurement sheet'
+        )
 
 
 def notiz(kategorie, name, quelle):
@@ -454,6 +482,22 @@ def produkt(kategorie, name, messungen, eignung=None):
     return p
 
 
+def herkunft_durchmesser(z, ort):
+    """The origin of the diameter of a rod, from the column "Quelle Durchmesser": the value of `durchmesser_herkunft`,
+    the key of DATEN for its date (None: no date) and the entry of `herkunft_intern`. All None for a rod without a
+    diameter, whose source is then not read. A source that is not known stops the import."""
+    if z["Durchmesser (mm)"] is None:
+        return None, None, None
+    quelle = text(z["Quelle Durchmesser"]) or ""
+    if quelle == QUELLE_MESSUNG:
+        return "eigene-messung", "durchmesser", quelle
+    if quelle == QUELLE_MESSBLATT:
+        return "eigene-messung", "durchmesser_messblatt", f"{quelle} ({BESTAETIGT_MESSBLATT})"
+    if QUELLE_NUR_FOTO.fullmatch(quelle):
+        return "foto", None, quelle
+    raise Fehler(f'{ort}, column "Quelle Durchmesser": unknown origin of the diameter: "{quelle}"')
+
+
 def staebe(zeilen):
     ergebnis = {}
     for z in zeilen:
@@ -464,8 +508,6 @@ def staebe(zeilen):
         bauart = BAUART.get(text(z["Bauart"]))
         if bauart is None:
             raise Fehler(f'rod "{name}": unknown design "{z["Bauart"]}"')
-        quelle_durchmesser = text(z["Quelle Durchmesser"]) or ""
-        foto = "Foto" in quelle_durchmesser
         def f_cm(spalte):
             return feld(z, spalte, ort, 1, pflicht=True)
 
@@ -488,12 +530,13 @@ def staebe(zeilen):
         volumen_basis = next(
             (t for t in re.split(r"(?<=\.)\s+", text(z["Hinweis"]) or "") if t.startswith("Volumen aus")), None
         )
+        durchmesser_herkunft, durchmesser_datum, durchmesser_intern = herkunft_durchmesser(z, ort)
         herkunft = ohne_leere(
             {
                 "laengen": quelle_laengen,
                 "volumen": volumen_basis,
-                "durchmesser": quelle_durchmesser or None,
-                "loch": "Foto IMG_0824 (Legende, Datenstand)" if loch is not None else None,
+                "durchmesser": durchmesser_intern,
+                "loch": HERKUNFT_LOCH if loch is not None else None,
             }
         )
         m = {
@@ -501,7 +544,7 @@ def staebe(zeilen):
             "stand": ohne_leere(
                 {
                     "laengen": DATEN["laengen"][1],
-                    "durchmesser": None if foto else DATEN["durchmesser"][1],
+                    "durchmesser": DATEN[durchmesser_datum][1] if durchmesser_datum else None,
                 }
             ),
             "bauart": bauart,
@@ -514,11 +557,9 @@ def staebe(zeilen):
             "griffstrecke_max_cm": gmax,
             "rundungsrest_cm": rest,
             "durchmesser_mm": feld(z, "Durchmesser (mm)", ort, 2),
-            "durchmesser_herkunft": ("foto" if foto else "eigene-messung")
-            if z["Durchmesser (mm)"] is not None
-            else None,
+            "durchmesser_herkunft": durchmesser_herkunft,
             "loch_mm": loch,
-            "loch_herkunft": "foto" if loch is not None else None,
+            "loch_herkunft": "eigene-messung" if loch is not None else None,
             "volumen_cm3": feld(z, "Volumen (cm³)", ort, 2),
             "notiz": de,
             "notiz_en": en,
@@ -555,7 +596,7 @@ def striker(zeilen):
             "scharfe_kanten": None if kanten is None else int(kanten),
             "kantenlaenge_cm": feld(z, "Kantenlänge (cm)", ort, 1),
             "loch_mm": loch,
-            "loch_herkunft": "foto" if loch is not None else None,
+            "loch_herkunft": "eigene-messung" if loch is not None else None,
             "notiz": de,
             "notiz_en": en,
         }

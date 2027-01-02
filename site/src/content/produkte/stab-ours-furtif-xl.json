@@ -20,14 +20,14 @@
     "durchmesser_mm": 9.82,
     "durchmesser_herkunft": "eigene-messung",
     "loch_mm": 5.71,
-    "loch_herkunft": "foto",
+    "loch_herkunft": "eigene-messung",
     "volumen_cm3": 5.3,
     "notiz": "Loch am Originalstriker 6,01 mm. Ich nutze den Stab mit dem Wildo-Striker.",
     "notiz_en": "Hole in the original striker 6.01 mm. I use the rod with the Wildo striker.",
     "herkunft_intern": {
       "laengen": "Datenbasis, Beobachtungen",
       "durchmesser": "eigene Messung",
-      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+      "loch": "Foto IMG_0824 (Legende, Datenstand; vom Betreiber am 02.01.2027 bestätigt: selbst gemessen, das Foto zeigt sein Messblatt)"
     }
   }
 }

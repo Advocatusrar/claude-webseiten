@@ -81,7 +81,7 @@ const de = {
     `Reserve: bei Paracord ${zahlFlexibel(d.reserve.paracord.cm)} cm, bei Shockcord ${d.reserve.shockcord.cm === 0 ? 'keine' : `${zahlFlexibel(d.reserve.shockcord.cm)} cm`}. Reserve und Knoten sind meine Regel.`,
   oursStriker:
     'Beim Ours Furtif XL ist der Wildo-Striker voreingestellt, die Griffverlängerung am Originalstriker habe ich nicht gemessen.',
-  lochHerkunft: 'Die Lochdurchmesser meiner Sets sind aus einem Foto vermessen.',
+  lochHerkunft: 'Die Lochdurchmesser meiner Sets habe ich selbst gemessen.',
   ohneLoch: (namen: string[]) => `Zur Auswahl fehlt ${namen.join(' und ')}: kein Schnurloch.`,
   /** In the Markdown version, instead of the calculator. */
   markdown: (adresse: string) =>
@@ -141,7 +141,7 @@ const en: typeof de = {
     `Reserve: ${flexibel(d.reserve.paracord.cm)} cm with paracord, ${d.reserve.shockcord.cm === 0 ? 'none' : `${flexibel(d.reserve.shockcord.cm)} cm`} with shock cord. The reserve and the knot allowance are my rule.`,
   oursStriker:
     'For the Ours Furtif XL, the Wildo striker is preset. I have not measured the handle extension on the original striker.',
-  lochHerkunft: 'The hole diameters of my sets were measured from a photo.',
+  lochHerkunft: 'I measured the hole diameters of my sets myself.',
   ohneLoch: (namen: string[]) => `Not offered as a choice: ${namen.join(' and ')} (no cord hole).`,
   markdown: (adresse: string) =>
     `You can work out how long to cut the cord on the article page: [calculator ‘How long does the cord need to be?’](${adresse}).`,

@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28, 2027-01-01 und 2027-01-02): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord oder Shockcord am Feuerstarter?"
 description: "Shockcord dehnt sich beim Zurückziehen mit. Bei Paracord reichen meist rund 50 cm Schlaufenlänge plus Knoten, gemessen an zwölf Feuerstählen."
 pubDate: 2026-12-27
-stand: 2027-01-01
-updatedDate: 2027-01-01
+stand: 2027-01-02
+updatedDate: 2027-01-02
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -128,7 +128,7 @@ Das gilt für undehnbare Schnur. Shockcord wird beim Durchziehen dünner.
 <details class="aufklapp">
 <summary>Die Lochmaße als Tabelle</summary>
 
-Tabelle: Lochdurchmesser und dickste passende Schnur, gerechnet für undehnbare Schnur, 425er am Wildo-Striker selbst ausprobiert (Löcher aus einem Foto vermessen)
+Tabelle: Lochdurchmesser und dickste passende Schnur, gerechnet für undehnbare Schnur, 425er am Wildo-Striker selbst ausprobiert (Löcher selbst gemessen)
 
 | Set | Loch am Stab | Loch am Striker | Dickste Schnur von 2,4, 3 und 4 mm |
 | --- | --- | --- | --- |

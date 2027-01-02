@@ -24,7 +24,7 @@
   <rect class="flaeche" x="0.5" y="0.5" width="419" height="892" rx="9.5"/>
   <text class="titel" x="16" y="30">Welche Schnur passt</text>
   <text class="titel" x="16" y="54">durch die Löcher?</text>
-  <text class="unter" x="16" y="76"><tspan x="16" dy="0">Lochdurchmesser in mm, rechts Stab / Striker.</tspan><tspan x="16" dy="18">Aus einem Foto vermessen.</tspan></text>
+  <text class="unter" x="16" y="76"><tspan x="16" dy="0">Lochdurchmesser in mm, rechts Stab / Striker.</tspan><tspan x="16" dy="18">Eigene Messungen.</tspan></text>
   <circle class="f1" cx="23" cy="121" r="5"/>
   <text class="unter" x="38" y="126">Loch am Stab</text>
   <rect class="hohl" x="166" y="114" width="14" height="14" rx="1"/>

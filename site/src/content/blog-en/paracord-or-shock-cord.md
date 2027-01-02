@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28, 2027-01-01 und 2027-01-02): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord or shock cord on a fire starter?"
 description: "Shock cord stretches as you pull back. With paracord, a loop length of about 50 cm plus the knot is usually enough, measured on twelve ferro rods."
 pubDate: 2026-12-28
-stand: 2027-01-01
-updatedDate: 2027-01-01
+stand: 2027-01-02
+updatedDate: 2027-01-02
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -121,7 +121,7 @@ This applies to non-stretch cord. Shock cord gets thinner as you pull it through
 <details class="aufklapp">
 <summary>The hole sizes as a table</summary>
 
-Table: Hole diameter and the thickest cord that fits, calculated for non-stretch cord; I tried 425 cord on the Wildo striker myself (holes measured from a photo)
+Table: Hole diameter and the thickest cord that fits, calculated for non-stretch cord; I tried 425 cord on the Wildo striker myself (holes: my own measurements)
 
 | Set | Hole in the rod | Hole in the striker | Thickest cord out of 2.4, 3 and 4 mm |
 | --- | --- | --- | --- |
