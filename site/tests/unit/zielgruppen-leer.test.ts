@@ -4,11 +4,13 @@
 // - Every group except Hersteller shows the generic hint „Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite
 //   daran. Bis dahin findest du alle bisherigen Artikel im Blog.“ with links to the blog and the contact page, no
 //   article list, and is noindex (no canonical). A group with drafts only is empty as well.
-// - Hersteller says instead „Inhalte für Hersteller folgen.“ and nothing about test results (operator's decision of
-//   17 December 2026: no sentence reports the state of the ignition tests, so no longer „… mit den ersten
-//   Testergebnissen.“), and is noindex as well. Its English text (ZIELGRUPPEN_EN, „Content for manufacturers will
-//   follow.“) is not rendered by any page, as the English page has no empty branch; both texts are checked as they stand
-//   in src/lib/labels.ts.
+// - Hersteller says instead, since 1 January 2027 (the operator's text): „Wie ich messe und mit gestellten Mustern
+//   umgehe, steht unter So teste ich. Alle bisherigen Artikel findest du im Blog.“, then „Du hast eine Frage, die ich
+//   beantworten sollte? Schreib mir.“ as the other groups, with the links to the test method, the blog and the contact
+//   page, no e-mail link; nothing about test results (operator's decision of 17 December 2026: no sentence reports the
+//   state of the ignition tests), no longer „Inhalte für Hersteller folgen.“, and it is noindex as well. No group has a
+//   text of its own for an empty page any more (the field `leer` of src/lib/labels.ts is gone, in both languages), and
+//   no hint of an empty page mentions test results.
 // - A group with a published article lists it and shows no hint. It is indexable only if it stays in search
 //   (Einsteiger, Linkshänder: `inSuche`, operator's decision of 1 January 2027); any other is noindex without canonical
 //   (the whole matrix of search, switcher and hreflang: zielgruppen-suche.test.ts). A group in search without a
@@ -75,9 +77,11 @@ const ENTWURF = { id: 'synthetisch-entwurf', title: 'Ein Entwurf nur für Linksh
 const ALLGEMEIN =
   'Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite daran. Bis dahin findest du alle bisherigen Artikel im Blog.';
 const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
-/** Manufacturers: the exact sentence (decision of 17 December 2026), German and English (the latter not rendered). */
-const HERSTELLER_LEER = 'Inhalte für Hersteller folgen.';
-const HERSTELLER_LEER_EN = 'Content for manufacturers will follow.';
+/** Manufacturers: the old sentence (decision of 17 December 2026), gone since 1 January 2027. */
+const HERSTELLER_ALT = 'Inhalte für Hersteller folgen.';
+/** Manufacturers: the hint of 1 January 2027 (operator), and its links. */
+const HERSTELLER =
+  'Wie ich messe und mit gestellten Mustern umgehe, steht unter So teste ich. Alle bisherigen Artikel findest du im Blog. Du hast eine Frage, die ich beantworten sollte? Schreib mir.';
 const BIS_DAHIN = 'Bis dahin findest du alle bisherigen Artikel im Blog.';
 
 const SITE_URL = 'https://www.example.org';
@@ -164,7 +168,8 @@ describe('German target group page without a published article', () => {
     async (zielgruppe) => {
       const s = await seite(zielgruppe);
       expect(s.hinweis?.text, 'Hinweis').toContain(ALLGEMEIN);
-      expect(s.hinweis?.text, 'Hinweis').not.toContain(HERSTELLER_LEER);
+      expect(s.hinweis?.text, 'Hinweis').not.toContain(HERSTELLER_ALT);
+      expect(s.hinweis?.text, 'Hinweis').not.toMatch(/gestellten Mustern/);
       expect(s.hinweis?.links, 'Links im Hinweis').toEqual([
         `Blog -> ${url(pfade.blog)}`,
         `Schreib mir -> ${url(pfade.kontakt)}`,
@@ -181,16 +186,32 @@ describe('German target group page without a published article', () => {
     },
   );
 
-  it('hersteller: „Inhalte für Hersteller folgen.“ instead of the generic hint, no test results, still the link to the blog, noindex', async () => {
+  it('hersteller: the hint of 1 January 2027 instead of the generic one, with its links to the test method, the blog and the contact page; no e-mail link, no test results, noindex', async () => {
     const s = await seite('hersteller');
-    // exactly the sentence, directly before the sentence on the blog
-    expect(s.hinweis?.text.split(` ${BIS_DAHIN}`)[0], 'Hinweis vor dem Satz zum Blog').toBe(HERSTELLER_LEER);
-    expect(s.hinweis?.text, 'Hinweis').toContain(`${HERSTELLER_LEER} ${BIS_DAHIN}`);
+    // exactly the operator's text, then the sentence with the contact page, as on every empty group page
+    expect(s.hinweis?.text, 'Hinweis').toBe(HERSTELLER);
+    expect(s.hinweis?.links, 'Links im Hinweis').toEqual([
+      `So teste ich -> ${url(pfade.testmethode)}`,
+      `Blog -> ${url(pfade.blog)}`,
+      `Schreib mir -> ${url(pfade.kontakt)}`,
+    ]);
+    // two paragraphs: the operator's text, then „Schreib mir“
+    const kasten = s.main.match(/<div class="box box-info"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect([...kasten.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, p]) => text(p))).toEqual([
+      'Wie ich messe und mit gestellten Mustern umgehe, steht unter So teste ich. Alle bisherigen Artikel findest du im Blog.',
+      'Du hast eine Frage, die ich beantworten sollte? Schreib mir.',
+    ]);
+    expect(s.text, 'Hauptinhalt').not.toContain(HERSTELLER_ALT);
+    expect(s.text, 'Hauptinhalt').not.toContain(BIS_DAHIN);
     expect(s.hinweis?.text, 'Hinweis').not.toContain(ALLGEMEIN_ANFANG);
     expect(s.text, 'Hauptinhalt').not.toMatch(/Testergebnis/i);
     expect(zuendtestStand(text(s.html)), 'Satz zum Stand der Zündtests auf der Seite').toEqual([]);
-    expect(s.hinweis?.links, 'Links im Hinweis').toContain(`Blog -> ${url(pfade.blog)}`);
+    expect(s.html, 'e-mail link').not.toMatch(/href="mailto:/i);
     expect(istNoindex(s.html), 'noindex').toBe(true);
+    expect(
+      tags(s.html, 'link').filter((l) => l.rel === 'canonical'),
+      'canonical',
+    ).toEqual([]);
   });
 
   it(`${IN_SUCHE_MIT_ARTIKEL} (in search, with a published article): lists it, no hint, indexable with canonical`, async () => {
@@ -216,18 +237,20 @@ describe('German target group page without a published article', () => {
   });
 });
 
-describe('texts of an empty target group page (src/lib/labels.ts)', () => {
-  it('Hersteller: exactly „Inhalte für Hersteller folgen.“ and “Content for manufacturers will follow.”', () => {
-    expect(ZIELGRUPPEN.hersteller.leer).toBe(HERSTELLER_LEER);
-    expect(ZIELGRUPPEN_EN.hersteller.leer).toBe(HERSTELLER_LEER_EN);
+describe('texts of an empty target group page', () => {
+  it('no group has a text of its own for an empty page any more (src/lib/labels.ts, both languages)', () => {
+    expect(ZIELGRUPPEN_IDS.filter((z) => 'leer' in ZIELGRUPPEN[z] || 'leer' in ZIELGRUPPEN_EN[z])).toEqual([]);
   });
 
-  it.each(ZIELGRUPPEN_IDS)('%s: no own text of an empty page mentions test results or the state of the tests', (z) => {
-    for (const leer of [ZIELGRUPPEN[z].leer, ZIELGRUPPEN_EN[z].leer].filter((t) => t !== undefined)) {
-      expect(leer).not.toMatch(/Testergebnis|test\s+results?|Zündtest|ignition\s+test/i);
-      expect(zuendtestStand(leer), leer).toEqual([]);
-    }
-  });
+  it.each([...LEER_AUSSER_HERSTELLER, 'hersteller' as const])(
+    '%s: the hint of the empty page mentions neither test results nor the state of the tests',
+    async (z) => {
+      const hinweis = (await seite(z)).hinweis?.text;
+      expect(hinweis, 'Hinweis').toBeDefined();
+      expect(hinweis).not.toMatch(/Testergebnis|test\s+results?|Zündtest|ignition\s+test/i);
+      expect(zuendtestStand(hinweis!), hinweis).toEqual([]);
+    },
+  );
 });
 
 describe('English target group page', () => {

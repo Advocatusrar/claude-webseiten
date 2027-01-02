@@ -24,13 +24,16 @@
 //   <pubDate>" (operator's decision of 1 January 2027, .claude/rules/artikel.md, "Datumsanzeige"; before, "Stand" with
 //   the check date), never `stand` or `updatedDate`, so the dates of „Neueste Artikel“ grow older from top to bottom.
 // - One row of target group chips: German, a link to the page of each group with a published article, plain text
-//   "(noch keine Artikel)" for the others; English, a link to the English page of each group that has a published
-//   English article, plain text "(no articles yet)" for the others (no link, never to the German page). No other links
-//   to target group pages in the main content but the one of „Ich bin Linkshänder“ below.
+//   "(noch keine Artikel)" for the others, but since 1 January 2027 (operator) „Hersteller (noch keine Artikel)“ is a
+//   link to the page of the manufacturers all the same (it has content of its own); English, a link to the English page
+//   of each group that has a published English article, plain text "(no articles yet)" for the others, the
+//   manufacturers too (no link, never to the German page). No other links to target group pages in the main content
+//   but the one of „Ich bin Linkshänder“ below.
 // - „Was suchst du?“ / "What are you looking for?" (operator's decision of 29 December 2026), the section after the
 //   overview photo in place of the calculators box (which is gone, with its button „Zu den Rechnern“ / "See the
-//   calculators"): its H2, then a list (ul.wege) of three links, „Ich will mit meinem Kind üben“ to the article on
-//   children (feuerstahl-mit-kindern), „Ich bin Linkshänder“ to the article for left-handers
+//   calculators"): its H2, then a list (ul.wege) of four links (since 1 January 2027), „Ich will mit meinem Kind üben“
+//   to the article on children (feuerstahl-mit-kindern), „Ich war bei dir im Feuerkurs“ to the page after the course
+//   (nach-dem-feuerkurs/, always), „Ich bin Linkshänder“ to the article for left-handers
 //   (feuerstahl-fuer-linkshaender) and „Wie lange hält mein Stab?“ to the lifetime calculator (rechner/
 //   #rechner-lebensdauer), then the H3 „Einstieg nach Zielgruppe“ (id zielgruppen, the old H2 of the section at the end
 //   of the page, which is gone) and the chips, and no other text (no sentence like „Ich suche nach meiner
@@ -39,7 +42,8 @@
 //   article on children stands whatever the collections hold (the page does not look it up; that it exists is the site
 //   check's job, as for the hero buttons). English: "I want to practise with my child" to the published translation of
 //   that article (found by `original`) and "I’m left-handed" to that of the article for left-handers, else to the English
-//   page of the group while it has one; each left out otherwise, never a German page; "How long will my rod last?" to
+//   page of the group while it has one; each left out otherwise, never a German page; "I was on your fire-lighting
+//   course" to en/after-the-fire-lighting-course/ and "How long will my rod last?" to
 //   en/calculators/#rechner-lebensdauer, always.
 // The order of the parts below the hero, the photo right after the safety note and the hero buttons are checked in the
 // browser (tests/e2e/hero-wortlaut.spec.ts) and in tests/unit/startseite-knoepfe.test.ts; the German chips in the
@@ -719,6 +723,17 @@ const alsText = (name: string, sprache: Sprache = 'en'): Chip => ({
 });
 /** German ids of the groups with a published German article, read from the source files (artikelquellen.ts). */
 const mitDeutschemArtikel = () => [...new Set(veroeffentlichte('de').flatMap((a) => zielgruppenVon(a)))];
+/**
+ * A German chip (operator, 1 January 2027): a link for each group with a published article; for the others plain text
+ * with "(noch keine Artikel)", but for the manufacturers, whose page has content of its own: a link as well, with that
+ * text. English chips never get that exception (there is no English page for manufacturers without an article).
+ */
+const deutscherChip = (id: string, name: string, mitArtikel: readonly string[]): Chip =>
+  mitArtikel.includes(id)
+    ? alsLink(`blog/zielgruppe/${id}/`, name)
+    : id === 'hersteller'
+      ? alsLink('blog/zielgruppe/hersteller/', `${name} ${LEER_HINWEIS.de}`)
+      : alsText(name, 'de');
 
 /** The links to target group pages in the main content, outside the chips. */
 function andereZielgruppenLinks(html: string): string[] {
@@ -738,6 +753,8 @@ const WEGE = {
     id: 'was-suchst-du',
     titel: 'Was suchst du?',
     kinder: 'Ich will mit meinem Kind üben',
+    /** The entry for those after a course with me (operator, 1 January 2027): always there, to the page after the course. */
+    kurs: ['Ich war bei dir im Feuerkurs', 'nach-dem-feuerkurs/'],
     links: 'Ich bin Linkshänder',
     rechner: ['Wie lange hält mein Stab?', 'rechner/#rechner-lebensdauer'],
     zielgruppen: 'Einstieg nach Zielgruppe',
@@ -746,6 +763,7 @@ const WEGE = {
     id: 'what-are-you-looking-for',
     titel: 'What are you looking for?',
     kinder: 'I want to practise with my child',
+    kurs: ['I was on your fire-lighting course', 'en/after-the-fire-lighting-course/'],
     links: 'I’m left-handed',
     rechner: ['How long will my rod last?', 'en/calculators/#rechner-lebensdauer'],
     zielgruppen: 'Start by audience',
@@ -777,21 +795,22 @@ const linkshaenderZiele = (sprache: Sprache) => {
 };
 
 describe('one row of target group chips', () => {
-  it('German, real articles: in the order of the groups a link to the page of each group with a published article, plain text "(noch keine Artikel)" for the others, and no other link to a group page', async () => {
+  it('German, real articles: in the order of the groups a link to the page of each group with a published article, plain text "(noch keine Artikel)" for the others but „Hersteller (noch keine Artikel)“, a link, and no other link to a group page', async () => {
     const mitArtikel = mitDeutschemArtikel();
     expect(mitArtikel.length, 'groups with a German article').toBeGreaterThan(0);
+    // control: with the real articles the manufacturers have none, so their chip is the exception
+    expect(mitArtikel, 'a German article for manufacturers').not.toContain('hersteller');
     const html = await startseite('de');
     const { reihen, chips: liste } = chips(html);
     expect(reihen, 'rows of chips').toBe(1);
-    expect(liste).toEqual(
-      GRUPPEN.map(([id, name]) =>
-        mitArtikel.includes(id) ? alsLink(`blog/zielgruppe/${id}/`, name) : alsText(name, 'de'),
-      ),
+    expect(liste).toEqual(GRUPPEN.map(([id, name]) => deutscherChip(id, name, mitArtikel)));
+    expect(liste.find((c) => c.text.startsWith('Hersteller'))).toEqual(
+      alsLink('blog/zielgruppe/hersteller/', 'Hersteller (noch keine Artikel)'),
     );
     expect(andereZielgruppenLinks(html)).toEqual(linkshaenderZiele('de'));
   });
 
-  it('German, synthetic: only the groups of published articles are links, a draft makes none', async () => {
+  it('German, synthetic: only the groups of published articles are links, a draft makes none, but the chip of the manufacturers is a link all the same', async () => {
     stand.ersetzt = {
       blog: [
         eintrag('blog', 'eins', { pubDate: '2026-11-01', zielgruppen: ['eltern-kinder', 'outdoor'] }),
@@ -800,16 +819,24 @@ describe('one row of target group chips', () => {
       'blog-en': [],
     };
     expect(chips(await startseite('de')).chips).toEqual(
-      GRUPPEN.map(([id, name]) =>
-        ['eltern-kinder', 'outdoor'].includes(id) ? alsLink(`blog/zielgruppe/${id}/`, name) : alsText(name, 'de'),
-      ),
+      GRUPPEN.map(([id, name]) => deutscherChip(id, name, ['eltern-kinder', 'outdoor'])),
     );
   });
 
-  it('German without any published article: every chip plain text, the article list in its empty state', async () => {
+  it('German, synthetic, a published article for manufacturers: their chip a link under the bare name, as the others', async () => {
+    stand.ersetzt = {
+      blog: [eintrag('blog', 'eins', { pubDate: '2026-11-01', zielgruppen: ['hersteller'] })],
+      'blog-en': [],
+    };
+    const liste = chips(await startseite('de')).chips;
+    expect(liste).toEqual(GRUPPEN.map(([id, name]) => deutscherChip(id, name, ['hersteller'])));
+    expect(liste.at(-1)).toEqual(alsLink('blog/zielgruppe/hersteller/', 'Hersteller'));
+  });
+
+  it('German without any published article: every chip plain text but that of the manufacturers, the article list in its empty state', async () => {
     stand.ersetzt = { blog: [eintrag('blog', 'eins', { pubDate: '2026-11-01', draft: true })], 'blog-en': [] };
     const html = await startseite('de');
-    expect(chips(html).chips).toEqual(GRUPPEN.map(([, name]) => alsText(name, 'de')));
+    expect(chips(html).chips).toEqual(GRUPPEN.map(([id, name]) => deutscherChip(id, name, [])));
     expect(artikellisten(html).anzahl).toBe(0);
     expect(text(element(html, /<section\b[^>]*aria-labelledby="neueste"[^>]*>/, 'section'))).toBe(
       'Neueste Artikel Die ersten Artikel sind in Arbeit. Schau bald wieder vorbei.',
@@ -820,6 +847,8 @@ describe('one row of target group chips', () => {
     const mitSeite = zielgruppenMitEnglischerSeite();
     // both kinds also with synthetic articles below, whatever the real ones are
     expect(mitSeite.length, 'groups with an English page').toBeGreaterThan(0);
+    // control: no English page for manufacturers, so their chip stays text here (the German one is a link)
+    expect(mitSeite, 'an English page for manufacturers').not.toContain('hersteller');
     const html = await startseite('en');
     const { reihen, chips: liste } = chips(html);
     expect(reihen, 'rows of chips').toBe(1);
@@ -828,6 +857,7 @@ describe('one row of target group chips', () => {
         mitSeite.includes(id) ? alsLink(`en/blog/audience/${idEn}/`, name) : alsText(name),
       ),
     );
+    expect(liste.at(-1), 'the chip of the manufacturers').toEqual(alsText('Manufacturers'));
     expect(andereZielgruppenLinks(html)).toEqual(linkshaenderZiele('en'));
   });
 
@@ -919,6 +949,7 @@ function wegeSoll(sprache: Sprache, kinder: string | undefined, linkshaender: st
   const soll = WEGE[sprache];
   return [
     ...(kinder !== undefined ? [{ href: url(kinder), text: soll.kinder }] : []),
+    { href: url(soll.kurs[1]), text: soll.kurs[0] },
     ...(linkshaender !== undefined ? [{ href: url(linkshaender), text: soll.links }] : []),
     { href: url(soll.rechner[1]), text: soll.rechner[0] },
   ];
@@ -961,14 +992,14 @@ function nichtMehrDa(html: string, sprache: Sprache) {
   expect(main.match(/\bid="zielgruppen"/g), 'the id of the chips once').toHaveLength(1);
 }
 
-describe('„Was suchst du?“: three links, then the target groups, in place of the calculators box', () => {
+describe('„Was suchst du?“: four links, then the target groups, in place of the calculators box', () => {
   it.each(SPRACHEN)(
     '%s, real articles: the links the published articles ask for, the H3 and the chips, nothing else; the calculators box and the old section are gone',
     async (sprache) => {
       const kinder = veroeffentlichte(sprache).find((a) =>
         sprache === 'de' ? a.id === KINDER_ARTIKEL : a.daten.original === KINDER_ARTIKEL,
       );
-      // control: with the real articles the German page links all three (the article for left-handers is a draft,
+      // control: with the real articles the German page links all four (the article for left-handers is a draft,
       // its link leads to the page of the group), the English one too
       expect(kinder, `the article on children (${sprache})`).toBeDefined();
       expect(linkshaenderZiel(sprache), `the target of the link for left-handers (${sprache})`).toBeDefined();
@@ -1003,7 +1034,11 @@ describe('„Was suchst du?“: three links, then the target groups, in place of
       ],
       undefined,
     ],
-    ['no article at all: the link to the article on children all the same', [], undefined],
+    [
+      'no article at all: the links to the article on children and to the page after the course all the same',
+      [],
+      undefined,
+    ],
   ])('German, synthetic, %s', async (_, blog, linkshaender) => {
     stand.ersetzt = { blog, 'blog-en': [] };
     const html = await startseite('de');
@@ -1043,12 +1078,12 @@ describe('„Was suchst du?“: three links, then the target groups, in place of
     ],
     [
       // English articles whose own slugs are those of the German articles, but which translate another one.
-      'none translated, slugs that only look like them: the calculator only, no German page',
+      'none translated, slugs that only look like them: the page after the course and the calculator only, no German page',
       [eintrag('blog-en', KINDER_ARTIKEL, { pubDate: '2026-12-01', original: 'anderer', zielgruppen: ['outdoor'] })],
       undefined,
       undefined,
     ],
-    ['no English article: the calculator only', [], undefined, undefined],
+    ['no English article: the page after the course and the calculator only', [], undefined, undefined],
   ])('English, synthetic, %s', async (_, englisch, kinder, linkshaender) => {
     stand.ersetzt = { blog: DEUTSCH, 'blog-en': englisch };
     const html = await startseite('en');

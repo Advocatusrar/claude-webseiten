@@ -1,17 +1,21 @@
 // Only what can be clicked looks like a button (M40 of package 2, 31 December 2026): the target group tags and the
 // label of the kind of a page, wherever the site shows them (one page of each kind that does: the start pages with
-// their row of target groups, including a group without articles, span.tag-leer; an article with my own measurements,
-// one without, the blog index, a target group page, the product page; German and English). On each, in the light and
-// in the dark scheme (the same page load, switched): every tag and label that has a frame (a border of some width and
-// style with a colour that is not fully transparent) is a link, and every one without a frame is none; a link among
-// them has a frame on all four sides, with at least 3:1 contrast against what lies behind the tag (the nearest
-// ancestor with a background) and against its own fill (WCAG 1.4.11); the label („Mit eigenen Messungen“ / "With my
-// own measurements", and the plain one of the other articles) has neither frame nor fill, nor has a tag that is no
-// link. Before M40 the label had a frame and a fill and the tags that are links a transparent frame.
+// their row of target groups, the English one including a group without articles, span.tag-leer, the German one
+// since 1 January 2027 without one: its only group without articles, „Hersteller (noch keine Artikel)“, is a link
+// there; an article with my own measurements, one without, the blog index, a target group page, the product page;
+// German and English). On each, in the light and in the dark scheme (the same page load, switched): every tag and label
+// that has a frame (a border of some width and style with a colour that is not fully transparent) is a link, and every
+// one without a frame is none; a link among them has a frame on all four sides, with at least 3:1 contrast against
+// what lies behind the tag (the nearest ancestor with a background) and against its own fill (WCAG 1.4.11); the label
+// („Mit eigenen Messungen“ / "With my own measurements", and the plain one of the other articles) has neither frame nor
+// fill, nor has a tag that is no link. Before M40 the label had a frame and a fill and the tags that are links a
+// transparent frame.
 // Since round 2 of 31 December 2026 a tag or label that is no link has no border at all, not even a transparent one
-// (every border width 0), and on the start pages span.tag-leer stands on one line with the tag links beside it: at
-// ZEILE px, where it shares its row with links (in Inter and in DejaVu Sans), its box and its text begin as high as
-// theirs and the box is as high (before, its text sat 1 px higher, the links being 2 px taller with their frame).
+// (every border width 0), and on the start pages span.tag-leer stands on one line with the tag links beside it
+// (measured on the English one, the only one with span.tag-leer since 1 January 2027; the rules of .tags-start are the
+// same): at ZEILE px, where it shares its row with links (in Inter and in DejaVu Sans), its box and its text begin as
+// high as theirs and the box is as high (before, its text sat 1 px higher, the links being 2 px taller with their
+// frame).
 // Since later that day span.tag-leer has no padding at the sides either: at SCHMAL and at ZEILE px its text
 // begins at the left edge of its box and of its list item and ends at the right edge of its box; at SCHMAL px, where
 // it begins a row of its own, its text stands flush with the left edge of the list (before, 0.8rem further in).
@@ -20,9 +24,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NUR_MOBIL_HELL } from './projekte';
 
-/** One page of each kind with tags or a label, both languages; [path, what it must have (control)]. */
+/**
+ * One page of each kind with tags or a label, both languages; [path, what it must have (control)]. `zeile`: the row of
+ * target groups has span.tag-leer, whose place in the row is measured (the English start page; on the German one the
+ * only group without articles is the manufacturers, linked there since 1 January 2027).
+ */
 const SEITEN: [string, { links: number; ohne: number; zeile?: true }][] = [
-  ['', { links: 1, ohne: 1, zeile: true }],
+  ['', { links: 1, ohne: 0 }],
   ['en/', { links: 1, ohne: 1, zeile: true }],
   ['blog/striker-worauf-achten/', { links: 1, ohne: 1 }],
   ['en/blog/buying-a-striker/', { links: 1, ohne: 1 }],

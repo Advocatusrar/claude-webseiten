@@ -1,14 +1,19 @@
 ---
-// "Nach dem Feuerkurs": page for parents whose child took part in the operator's fire-lighting course. Only statements
+// "Nach dem Feuerkurs": page for everyone who took part in the operator's fire-lighting course and for parents who keep
+// practising with their child.
+// TEXT VOM BETREIBER (freigegeben am 2027-01-01): heading, title, description, the two paragraphs below the heading and
+// the section "Das Set aus deinem Kurs" (the set used in the course, two improvements); the line below the heading with
+// "mindestens 18" is of 2027-01-02. "Stand Januar 2027" at the striker is of the same day. Name, place, link and
+// enquiries of the course stay off the site (operator, 23 December 2026). Otherwise only statements
 // that exist elsewhere on the site and are sourced there: those of the article "Feuerstahl mit Kindern" (safety points
 // and checklist, each item verbatim, so no new claim comes in), the calculator for rod size by age (RechnerAlter, as on
 // /rechner/, here with `kinderSeite`: its introduction then adds the sentence that the values do not decide whether a
-// child may strike sparks) and the comparison page. Order: head, safety points, calculator, checklist (with a pointer
+// child may strike sparks) and the comparison page. Order: head, safety points, the set from the course, calculator,
+// checklist (with a pointer
 // to the article "Feuerstahl richtig benutzen" below it, for when hardly any sparks come), measured sets. The
 // supervision sentence stands twice on purpose (safety points and checklist; decision of the operator 18.12.2026), the
-// result of the calculator has no supervision row. The text about the course itself comes from the operator and is not
-// written yet: it belongs at the marked spot below, until then nothing is shown there. Not in the main navigation;
-// linked from the home page ("Sicherheit zuerst"), the article "Feuerstahl mit Kindern" ("Kurz gesagt"), the target
+// result of the calculator has no supervision row. Not in the main navigation;
+// linked from the home page ("Was suchst du?" and "Sicherheit zuerst"), the article "Feuerstahl mit Kindern" ("Kurz gesagt"), the target
 // group page "Eltern und Kinder" and "Über mich". English translation:
 // src/pages/en/after-the-fire-lighting-course.astro.
 // The pointer to the calculator at the end of "Und die gemessenen Sets?" always stands, whatever the ratings of the
@@ -18,11 +23,9 @@
 // Two hints in the text depend on more: after the checklist the sentence on the section of the children's article about
 // practising step by step (only while that article is published), and in "Und die gemessenen Sets?" the sentence that
 // the rods of the other sets are shorter than the threshold of the rating (only while the product data say so).
-// "einen Feuerkurs bei mir besucht": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
-// Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
-// gives the course. Computed from data: the suitability of the measured sets for children
-// (`kinderfreundlich` in the products), and whether the sentence restricting that for the Ödland XXL 20 cm stands (operator,
-// 31 December 2026).
+// "einen Feuerkurs bei mir besucht": the operator's own statement, part of the text approved on 1 January 2027 (above).
+// Computed from data: the suitability of the measured sets for children (`kinderfreundlich` in the products), and whether
+// the sentence restricting that for the Ödland XXL 20 cm stands (operator, 31 December 2026).
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
@@ -47,8 +50,10 @@ const artikel = await alleArtikel();
 const kinderArtikel = artikel.find((a) => a.id === 'feuerstahl-mit-kindern');
 // The article on using a rod, linked after the checklist for when hardly any sparks come.
 const benutzenArtikel = artikel.find((a) => a.id === 'feuerstahl-benutzen');
-// The article with my reason for recommending the Silent Bushcraft set for children all the same.
+// The article with my three best strikers and my reason for recommending the Silent Bushcraft set for children all the same.
 const strikerArtikel = artikel.find((a) => a.id === 'striker-worauf-achten');
+// The article with the cord calculator.
+const schnurArtikel = artikel.find((a) => a.id === 'verbindung-shockcord-worauf-achten');
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -96,7 +101,7 @@ const krumen: Krume[] = [
   { name: 'Nach dem Feuerkurs', pfad: pfade.nachFeuerkurs },
 ];
 const description =
-  'Für Eltern nach dem Feuerkurs: die wichtigsten Sicherheitspunkte, der Rechner zur Stabgröße nach Alter und eine Checkliste vor dem ersten Funken.';
+  'Nach dem Feuerkurs mit dem Feuerstahl weiter üben: zwei Verbesserungen für dein Set, Sicherheitspunkte, Stablänge nach Alter für Kinder und Checkliste.';
 
 const jsonLd = [
   {
@@ -112,17 +117,19 @@ const jsonLd = [
 ];
 ---
 
-<Base title="Nach dem Feuerkurs: weiter üben mit Kind" description={description} jsonLd={jsonLd}>
+<Base title="Nach dem Feuerkurs: Feuerstahl weiter üben" description={description} jsonLd={jsonLd}>
   <div class="container">
     <Breadcrumbs krumen={krumen} />
     <div class="prose">
-      <h1>Nach dem Feuerkurs</h1>
+      <h1>Nach dem Feuerkurs: mit dem Feuerstahl weiter üben</h1>
       <p class="lead">
-        Diese Seite ist für Eltern, deren Kind einen Feuerkurs bei mir besucht hat, und für alle, die mit ihrem Kind
-        weiter üben wollen.
+        Diese Seite ist für alle, die einen Feuerkurs bei mir besucht haben, und für Eltern, die mit ihrem Kind weiter
+        üben wollen.
       </p>
-
-      {/* KURSTEXT VOM BETREIBER FOLGT */}
+      <p>
+        Übst du selbst und bist mindestens 18? Deine Stablänge zeigt der{' '}
+        <a href={url(`${pfade.rechner}#rechner-alter`)}>Rechner</a>.
+      </p>
 
       <h2>Die wichtigsten Sicherheitspunkte</h2>
       <ul>
@@ -141,6 +148,46 @@ const jsonLd = [
           <a href={url(pfade.artikel(kinderArtikel.id))}>{einheitenSchuetzen(kinderArtikel.data.title)}</a>.
         </p>
       )}
+
+      <h2>Das Set aus deinem Kurs</h2>
+      <p>
+        Inzwischen benutze ich in meinen Kursen alle meine Sets, aber fast immer mit demselben Striker: dem von Wildo.
+        Für die Stäbe, die ich als hart einschätze, Wildo Fire-Flash Pro Large und Light My Fire Army, nehme ich den
+        Sharpal 129N. Kaufst du dir ein Set, liegt meist ein anderer Striker dabei als im Kurs. Zwei Dinge kannst du
+        daran verbessern:
+      </p>
+      <ol>
+        <li>
+          <strong>Striker:</strong> Der Wildo hat zwei scharfe Kanten mit je 5&nbsp;cm. Stand Januar 2027 gibt es ihn
+          nicht einzeln, nur im Set Wildo Fire-Flash Pro Large. Welche Striker ich sonst empfehle, steht unter{' '}
+          {strikerArtikel ? (
+            <a
+              href={url(
+                `${pfade.artikel(strikerArtikel.id)}#meine-drei-besten-striker-im-vergleich-mit-einem-günstigen-multitool-striker`,
+              )}
+            >
+              Meine drei besten Striker
+            </a>
+          ) : (
+            'Meine drei besten Striker'
+          )}
+          .
+        </li>
+        <li>
+          <strong>Schnur:</strong> Bei allen acht Sets, die ich mit dem Originalstriker geprüft habe, ist die
+          Werksschnur zu kurz, um den Stab ganz zurückzuziehen. Wie lang deine sein muss, zeigt der{' '}
+          {schnurArtikel ? (
+            <a href={url(`${pfade.artikel(schnurArtikel.id)}#rechner-schnur`)}>Schnur-Rechner</a>
+          ) : (
+            'Schnur-Rechner'
+          )}
+          .
+        </li>
+      </ol>
+      <p>
+        Du weißt nicht mehr, welcher Stab es war? Länge und Durchmesser der gemessenen Stäbe stehen im{' '}
+        <a href={url(`${pfade.vergleichstest}#sets`)}>Vergleichstest</a> unter „Alle Maße“.
+      </p>
     </div>
 
     <RechnerAlter kinderSeite />

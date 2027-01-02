@@ -81,7 +81,7 @@ export const GET: APIRoute = async () => {
     `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, wie alles angefangen hat und was ich selbst teste`,
   );
   z.push(
-    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Mindestlänge des Stabs nach Alter (${kinder.min} bis ${kinder.max} Jahre)`,
+    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für alle, die einen Feuerkurs bei mir besucht haben, und für Eltern, die mit ihrem Kind weiter üben wollen, mit Sicherheitspunkten, zwei Verbesserungen für das eigene Set, Rechner zur Mindestlänge des Stabs nach Alter (${kinder.min} bis ${kinder.max} Jahre) und Checkliste`,
   );
   z.push(`- [Kontakt](${absoluteUrl(pfade.kontakt)}): E-Mail für Fehlerhinweise, Produktvorschläge und Fragen`);
   z.push('');

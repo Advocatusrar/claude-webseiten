@@ -4,6 +4,9 @@
 // published English article, so it is never empty. It is indexable only for the target groups with content of
 // their own (`inSuche` in ZIELGRUPPEN, src/lib/labels.ts); the others are noindex and keep the language switcher.
 // The German counterpart can be empty (noindex), then the pair is dropped on both sides (gegenstueckNoindex).
+// TEXT VOM BETREIBER (freigegeben am 2027-01-01): translation of the box and the section on strikers on the page for
+// left-handers.
+import { getCollection } from 'astro:content';
 import type { GetStaticPaths, ImageMetadata } from 'astro';
 import Base from '../../../../layouts/Base.astro';
 import ArtikelListe from '../../../../components/ArtikelListe.astro';
@@ -22,6 +25,9 @@ import {
   zielgruppeVonEnId,
   type Zielgruppe,
 } from '../../../../lib/labels';
+import { messdaten } from '../../../../lib/messdaten';
+import { LINKSHAENDER_MIN_KANTEN } from '../../../../lib/setfinder-texte';
+import { einheitenSchuetzen } from '../../../../lib/einheiten';
 import { absoluteUrl, pfadeEn, url } from '../../../../lib/url';
 import { breadcrumbLd, type Krume } from '../../../../lib/jsonld';
 import { UI } from '../../../../lib/ui';
@@ -44,6 +50,12 @@ const deLeer = fuerZielgruppe(await alleArtikel(), zielgruppe).length === 0;
 const inSuche = ZIELGRUPPEN[zielgruppe].inSuche;
 const titel = `Ferro rods and strikers for ${info.name.toLowerCase()}`;
 const ueberschrift = inSuche ? titel : `Audience: ${info.name}`;
+
+// The measured strikers the page for left-handers names, and the article with their table, as on the German page.
+const strikerMitKanten = messdaten(await getCollection('produkte'), 'en').striker.filter(
+  (s) => (s.m.scharfe_kanten ?? 0) >= LINKSHAENDER_MIN_KANTEN,
+);
+const strikerArtikel = alle.find((a) => a.data.original === 'striker-worauf-achten');
 
 const krumen: Krume[] = [
   { name: UI.en.seiten.start, pfad: pfadeEn.start },
@@ -129,6 +141,34 @@ const jsonLd = [
           calculator for rod size by age.
         </p>
       </div>
+    )}
+    {zielgruppe === 'linkshaender' && (
+      <>
+        <div class="box">
+          <p>
+            The{' '}
+            <a href={url(`${pfadeEn.setFinder}#alter=ab18&hand=links&zweck=anfaenger`)}>set finder for left-handers</a>{' '}
+            shows you which measured set fits best.
+          </p>
+        </div>
+        {strikerArtikel && strikerMitKanten.length > 0 && (
+          <>
+            <h2>These strikers have at least two sharp edges</h2>
+            <ul>
+              {strikerMitKanten.map((s) => (
+                <li>{einheitenSchuetzen(s.name)}</li>
+              ))}
+            </ul>
+            <p>
+              The edges differ in length. Edge length and handle are in the{' '}
+              <a href={url(`${pfadeEn.artikel(strikerArtikel.id)}#what-do-my-measurements-of-eleven-strikers-show`)}>
+                table of eleven strikers
+              </a>
+              .
+            </p>
+          </>
+        )}
+      </>
     )}
     <ArtikelListe
       artikel={artikel}

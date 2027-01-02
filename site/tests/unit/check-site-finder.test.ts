@@ -9,9 +9,11 @@
 // - each field at most once, no empty part, no empty value, no second „=“; case counts;
 // in the links of the HTML pages (also with &amp; in the attribute) and in the Markdown versions (relative and absolute
 // own-site links). Any other fragment on the set finder page is an anchor as before: an id of the page passes, a
-// missing one fails. A failure is reported as the missing anchor of the target page, once per link. check-site always
-// checks the dist/ next to its own directory, so it runs as a copy in a temporary project with a minimal synthetic dist/,
-// as in check-site-anker.test.ts.
+// missing one fails. A failure is reported as the missing anchor of the target page, once per link. In the HTML, the
+// value of another field, a bad part after a good one and a choice on a page without dropdowns fail in
+// check-site-finder-fragment.test.ts (with the choice of the page for left-handers, percent-encoding and options
+// outside the dropdowns), not twice here. check-site always checks the dist/ next to its own directory, so it runs as a
+// copy in a temporary project with a minimal synthetic dist/, as in check-site-anker.test.ts.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -167,16 +169,13 @@ describe('check-site: a choice of the set finder in the fragment of a link', () 
     ['a misspelt value', '/set-finder/#zweck=campen', 'zweck=campen'],
     ['a misspelt field', '/set-finder/#zwek=camping', 'zwek=camping'],
     ['a value in the wrong case', '/set-finder/#zweck=Camping', 'zweck=Camping'],
-    ['the value of another field', '/set-finder/#hand=camping', 'hand=camping'],
     ['a field twice', '/set-finder/#zweck=camping&amp;zweck=handschuhe', 'zweck=camping&zweck=handschuhe'],
     ['an empty value', '/set-finder/#zweck=', 'zweck='],
     ['an empty part at the end', '/set-finder/#zweck=camping&amp;', 'zweck=camping&'],
     ['a second „=“', '/set-finder/#zweck=camping=1', 'zweck=camping=1'],
-    ['one good and one bad part', '/set-finder/#alter=ab18&amp;hand=beide', 'alter=ab18&hand=beide'],
     ['a value only on the other language’s page', '/en/set-finder/#zweck=camping', 'zweck=camping'],
     ['a value only in an HTML comment', '/en/set-finder/#alter=alt', 'alter=alt'],
     ['a choice on a page with the same dropdowns that is no set finder', '/rechner/#zweck=camping', 'zweck=camping'],
-    ['a choice on another page', '/blog/#zweck=camping', 'zweck=camping'],
     ['a missing anchor on the set finder page', '/set-finder/#zweck', 'zweck'],
   ])('fails for %s in the HTML', (_, href, anker) => {
     const link = href.replace(/&amp;/g, '&');

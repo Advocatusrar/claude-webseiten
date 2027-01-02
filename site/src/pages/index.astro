@@ -68,9 +68,10 @@ const jsonLd = {
             </span>
           </span>
         </h1>
+        {/* TEXT VOM BETREIBER (freigegeben am 2027-01-01): the explanation below the heading */}
         <p class="hero-unter">
-          Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens Ferrocerium. Beim Schaben entstehen
-          Funken, die Zunder wie lockere Baumwollwatte entzünden können.
+          Für alle, die draußen Feuer machen, ob neu oder erfahren. Ein moderner Feuerstahl ist ein Stab aus der
+          Metallmischung Ferrocerium. Seine Funken können Zunder wie lockere Watte entzünden.
         </p>
         <p class="lead hero-lead">
           Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein eigenes
@@ -191,6 +192,9 @@ const jsonLd = {
           <li>
             <a href={url(pfade.artikel(ARTIKEL.kinder))}>Ich will mit meinem Kind üben</a>
           </li>
+          <li>
+            <a href={url(pfade.nachFeuerkurs)}>Ich war bei dir im Feuerkurs</a>
+          </li>
           {linkshaender && (
             <li>
               <a href={url(linkshaender)}>Ich bin Linkshänder</a>
@@ -202,17 +206,22 @@ const jsonLd = {
         </ul>
         <h3 id="zielgruppen">Einstieg nach Zielgruppe</h3>
         <ul class="tags tags-start">
-          {ZIELGRUPPEN_IDS.map((z) => (
-            <li>
-              {fuerZielgruppe(artikel, z).length > 0 ? (
-                <a class="tag" href={url(pfade.zielgruppe(z))}>
-                  {ZIELGRUPPEN[z].name}
-                </a>
-              ) : (
-                <span class="tag tag-leer">{ZIELGRUPPEN[z].name} (noch keine Artikel)</span>
-              )}
-            </li>
-          ))}
+          {ZIELGRUPPEN_IDS.map((z) => {
+            const leer = fuerZielgruppe(artikel, z).length === 0;
+            const text = leer ? `${ZIELGRUPPEN[z].name} (noch keine Artikel)` : ZIELGRUPPEN[z].name;
+            return (
+              <li>
+                {/* The page for manufacturers has content of its own even without an article. */}
+                {!leer || z === 'hersteller' ? (
+                  <a class="tag" href={url(pfade.zielgruppe(z))}>
+                    {text}
+                  </a>
+                ) : (
+                  <span class="tag tag-leer">{text}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 

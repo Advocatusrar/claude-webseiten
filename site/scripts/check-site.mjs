@@ -2,7 +2,8 @@
 // Checks the built site in dist/ without any dependencies.
 //  (a) every internal link (href, src, srcset, og:image, og:url) points to an existing file,
 //      honouring the base path, trailingSlash 'always' and anchors (#id must exist on the
-//      target page); the same for the own-site links in llms.txt and in the Markdown
+//      target page, or be a choice its set finder offers, #alter=ab18&hand=links); the same
+//      for the own-site links in llms.txt and in the Markdown
 //      versions (dist/**/*.md, absolute and relative links); in the .md versions also
 //      same-page anchors (](#anchor), [ref]: #anchor, href="#anchor"): each needs a target in
 //      that file, either a heading or an explicit id/name attribute in raw HTML. The .md
@@ -183,34 +184,28 @@ function hatNoindex(datei) {
 // The set finder pages of both languages (paths in dist).
 const FINDER_SEITEN = ['set-finder/index.html', 'en/set-finder/index.html'].map((p) => join(DIST, ...p.split('/')));
 
-const auswahlCache = new Map();
-/** The choices the dropdowns of a set finder page offer: data-feld of each <select> -> its option values. */
-function finderAuswahl(datei) {
-  if (!auswahlCache.has(datei)) {
-    const felder = new Map();
-    const html = bereinigen(readFileSync(datei, 'utf8'));
-    for (const m of html.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/gi)) {
-      const feld = tags(m[1])[0]?.attrs['data-feld'];
-      if (!feld) continue;
-      const werte = tags(m[2]).filter((t) => t.name === 'option' && t.attrs.value !== undefined);
-      felder.set(feld, new Set(werte.map((t) => t.attrs.value)));
-    }
-    auswahlCache.set(datei, felder);
-  }
-  return auswahlCache.get(datei);
-}
-
-/** True if the fragment (without "#") is a choice of the set finder that the page `datei` can take over in full. */
+/**
+ * The fragment "#alter=ab18&hand=links" is no anchor but the choice of the set finder (src/lib/finder-fragment.ts). True only
+ * on a set finder page, if every name in it is the `data-feld` of a dropdown there, given once, and every value one of its
+ * options. Takes the raw fragment, not the decoded one: the browser splits location.hash as it stands, so "%26" and "%3D"
+ * separate nothing.
+ */
 function istFinderAuswahl(datei, fragment) {
-  if (!FINDER_SEITEN.includes(datei) || !fragment.includes('=')) return false;
-  const felder = finderAuswahl(datei);
-  const gesehen = new Set();
-  return fragment.split('&').every((teil) => {
-    const [, feld, wert] = /^([^=]+)=([^=]+)$/.exec(teil) ?? [];
-    if (feld === undefined || gesehen.has(feld)) return false;
-    gesehen.add(feld);
-    return felder.get(feld)?.has(wert) === true;
-  });
+  if (!fragment.includes('=') || !FINDER_SEITEN.includes(datei)) return false;
+  const optionen = new Map();
+  // only what stands between a <select> and its </select> belongs to that dropdown
+  const dropdown = /<select(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/select\s*>/gi;
+  for (const [block] of bereinigen(readFileSync(datei, 'utf8')).matchAll(dropdown)) {
+    const [select, ...inhalt] = tags(block);
+    const feld = select.attrs['data-feld'];
+    if (feld) optionen.set(feld, new Set(inhalt.filter((t) => t.name === 'option').map((t) => t.attrs.value)));
+  }
+  const auswahl = [...new URLSearchParams(fragment)];
+  // one part per field: no field twice, no empty part between or after the "&"
+  return (
+    new Set(auswahl.map(([feld]) => feld)).size === fragment.split('&').length &&
+    auswahl.every(([feld, wert]) => optionen.get(feld)?.has(wert))
+  );
 }
 
 /** Resolves an internal URL to a dist file. Returns { datei } or { fehler }. */

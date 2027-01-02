@@ -4061,8 +4061,8 @@ legend {
 
 @container hero (width >= 60rem) {
   /* A little lower than on narrower screens (2.25rem below the heading instead of --space-4, the margins collapse
-     here): with the text of 28 December 2026 a deep spark (b70) otherwise touches the end of its first line ("Beim")
-     from 1240 to 1280 px in Inter; it passes 6 px above it. */
+     here): with the text of 1 January 2027 a deep spark (b70) otherwise touches the end of its first line ("ein")
+     from 1240 to 1280 px in Inter; it passes 6 px above it. In DejaVu Sans no deep spark is shown at these widths. */
   .hero .hero-unter {
     margin-top: 2.25rem;
   }
@@ -4072,8 +4072,8 @@ legend {
     max-width: none;
   }
 
-  /* Close below the buttons, so that the heading of the card is readable in the first screen at 1280 × 850 px (in
-     Inter, with anchor positioning). */
+  /* Close below the buttons, so that the card starts in the first screen at 1280 × 850 px. Its heading lies just below
+     that screen since the subheading of 1 January 2027 takes three lines there (853 to 888 px in Inter). */
   .hero .dein-set {
     max-width: 44rem;
     margin: var(--space-4) auto 0;
@@ -4193,11 +4193,12 @@ legend {
   }
 }
 
-/* "Was suchst du?" on the start page: the most frequent wishes as large links, one per row, side by side where there is
-   room. The arrow is decoration (a border drawn as a chevron), so it is not read out. */
+/* "Was suchst du?" on the start page: the most frequent wishes as large links, one per row, two side by side where there
+   is room. At most two, so that four entries never stand as 3 + 1: a column is at least 40 % wide (operator, 2 January
+   2027). The arrow is decoration (a border drawn as a chevron), so it is not read out. */
 .wege {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, 40%)), 1fr));
   gap: var(--space-3);
   list-style: none;
   padding: 0;
@@ -4239,7 +4240,7 @@ legend {
 }
 
 /* Target group chips on the start page: one compact row. A group without a page (no article yet) is no link
-   and has neither frame nor fill. */
+   and has neither frame nor fill; only manufacturers are linked on the German start page even without an article. */
 .tags-start {
   gap: var(--space-2) var(--space-3);
 }

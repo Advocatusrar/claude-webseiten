@@ -1,5 +1,6 @@
 ---
 // The operator's drawing stands after the address, so the address stays on the first screen of a phone.
+// TEXT VOM BETREIBER (freigegeben am 2027-01-01): the item "Hersteller".
 import Base from '../layouts/Base.astro';
 import BergZeichnung from '../components/BergZeichnung.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -60,6 +61,11 @@ const jsonLd = [
       </li>
       <li>
         <strong>Fragen:</strong> Zu Ausrüstung, Technik oder Sicherheit, gern auch für einen künftigen Artikel.
+      </li>
+      <li>
+        <strong>Hersteller:</strong> Fragen zu meinen Messwerten oder zum Testverfahren. Wie ich mit gestellten Mustern
+        umgehe, steht unter{' '}
+        <a href={url(`${pfade.testmethode}#unabhängigkeit-herkunft-der-testprodukte`)}>So teste ich</a>.
       </li>
     </ul>
 

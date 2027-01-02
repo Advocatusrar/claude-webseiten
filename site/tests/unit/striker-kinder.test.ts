@@ -5,7 +5,8 @@
 //   Stab?“ / "Does every striker suit every rod?", directly after the paragraph that begins „Das ist meine Einschätzung
 //   beim Benutzen“ / "This is my assessment while using them" and before the paragraph on the single shaving;
 // - one row of docs/glossar.md pairs the German sentence with the English one, and one row each the texts of the same
-//   decision on the card of the set, in the set finder up to 14 and on the page after the fire-lighting course;
+//   decision on the card of the set, in the set finder up to 14 and from 15 (where to get the Wildo striker, operator,
+//   2 January 2027) and on the page after the fire-lighting course;
 // - the marker of the operator in each file names the approval (dates of the supplements „…, 2026-12-30 und
 //   2027-01-01“), once in the front matter; stand and updatedDate 1 January 2027;
 // - what it states holds in the product data (src/content/produkte): the set of the two is rated child-friendly, the rod
@@ -174,8 +175,15 @@ describe('the sentence on children: the glossary, the translation and the produc
   it.each([
     [
       'the card of the set',
-      'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker.',
-      'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker.',
+      'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker. Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
+      'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker. The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.',
+    ],
+    // operator, 2 January 2027: where the set is recommended with the Wildo striker, where to get it (the set finder from
+    // 15; on the card the last sentence of the note above)
+    [
+      'the note in the set finder from 15',
+      'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
+      'The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.',
     ],
     [
       'the note in the set finder up to 14',

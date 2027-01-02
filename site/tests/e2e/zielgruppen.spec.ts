@@ -2,10 +2,13 @@
 // page shows one chip per group under the H3 "Einstieg nach Zielgruppe" in the section "Was suchst du?" (operator's
 // decision of 29 December 2026; before, a section of its own with that H2), beginners first and
 // manufacturers last: a link to the group page if the group has published articles, otherwise
-// plain text "<name> (noch keine Artikel)" and no link. A group page without published articles stays reachable, but is noindex
-// and missing from the sitemap and llms.txt; for manufacturers it says „Inhalte für Hersteller folgen.“
-// and nothing about test results (operator's decision of 17 December 2026: no sentence reports the
-// state of the ignition tests). A group with published articles lists exactly its published articles, no drafts; it is
+// plain text "<name> (noch keine Artikel)" and no link; since 1 January 2027 (operator) „Hersteller (noch keine Artikel)“
+// is a link to its page all the same, styled as the other links (border, background, type and height of a linked chip,
+// not those of a plain one). A group page without published articles stays reachable, but is noindex
+// and missing from the sitemap and llms.txt; for manufacturers it says, since 1 January 2027 (the operator's text),
+// „Wie ich messe und mit gestellten Mustern umgehe, steht unter So teste ich. Alle bisherigen Artikel findest du im
+// Blog.“, its links to the test method and the blog, and nothing about test results (operator's decision of
+// 17 December 2026: no sentence reports the state of the ignition tests). A group with published articles lists exactly its published articles, no drafts; it is
 // indexable and in the sitemap only if it stays in search (operator's decision of 1 January 2027: Einsteiger and
 // Linkshänder, ZIELGRUPPEN_IN_SUCHE in artikelquellen.ts), otherwise noindex without canonical and not in the sitemap.
 // Every page keeps its title „Feuerstahl und Striker für <Name>“; the H1 of a group in search is that title, the others
@@ -28,6 +31,10 @@
 // 404. On the beginners page the four
 // sentences of orientation (since 28 December 2026) have the weight 650, the description after each 400. Those checks
 // run in one project (EIN_PROJEKT.en).
+// The page for left-handers (operator, 1 January 2027): the link in its box opens the set finder of its language with
+// the choice of its fragment shown, „ab 18 Jahren“, „Linkshänder“, „Für Anfänger“ (English likewise), and the sets of
+// that combination (setfinder-erwartung.ts), in both languages, without a script error. Behaviour only: one project.
+// Its wording and the list of strikers: tests/unit/zielgruppe-linkshaender.test.ts.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +50,8 @@ import {
   zielgruppenVon,
 } from './artikelquellen';
 import { ohneBasisPfad, seitenAusSitemap } from './hilfen';
-import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
+import { EIN_PROJEKT, NUR_MOBIL_HELL, SCHMAL_GROSS } from './projekte';
+import { AUSWAHL_TEXTE, erwartung, rohSets, type Kombination } from './setfinder-erwartung';
 import { tags } from './sprachen';
 import { laden, ZIELGRUPPE_KOPF } from './schriftgroesse';
 
@@ -69,11 +77,15 @@ const TITEL = (id: Id) => `Feuerstahl und Striker für ${ZIELGRUPPEN[id]}`;
 /** Start of the generic hint on an empty group page (tests/unit/zielgruppen-leer.test.ts checks it in full). */
 const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
 /**
- * Manufacturers: the first paragraph of the hint box, exactly „Inhalte für Hersteller folgen.“ and then the sentence on the
- * blog (decision of 17 December 2026; tests/unit/zielgruppen-leer.test.ts checks it with synthetic articles as well).
+ * Manufacturers: the first paragraph of the hint box, exactly the operator's text of 1 January 2027
+ * (tests/unit/zielgruppen-leer.test.ts checks it with synthetic articles as well), and its links.
  */
 const HERSTELLER_LEER =
-  /^\s*Inhalte für Hersteller folgen\.\s+Bis dahin findest du alle bisherigen Artikel im\s+Blog\s*\.\s*$/;
+  /^\s*Wie ich messe und mit gestellten Mustern umgehe, steht unter\s+So teste ich\s*\.\s+Alle bisherigen Artikel findest du im\s+Blog\s*\.\s*$/;
+const HERSTELLER_LINKS = [
+  ['So teste ich', 'testmethode/'],
+  ['Blog', 'blog/'],
+];
 
 /** English names of the groups (docs/glossar.md), written out. */
 const ZIELGRUPPEN_EN: Record<Id, string> = {
@@ -246,7 +258,7 @@ test.describe('Zielgruppen', () => {
     }
   });
 
-  test('the home page shows one chip per target group, Einsteiger first and Hersteller last; it links the group page only if the group has published articles', async ({
+  test('the home page shows one chip per target group, Einsteiger first and Hersteller last; it links the group page only if the group has published articles, and that of Hersteller always, styled as the other links', async ({
     page,
     request,
   }) => {
@@ -281,7 +293,10 @@ test.describe('Zielgruppen', () => {
       const [{ pfad, name }] = chip.links;
       const id = pfad.match(ZIELGRUPPE)?.[1] ?? '';
       expect(istId(id), `Chip ${i + 1}: Link auf eine Zielgruppenseite (${pfad})`).toBe(true);
-      expect(name, id).toBe(ZIELGRUPPEN[id as Id]);
+      // Hersteller without articles: linked all the same, with the note (operator, 1 January 2027)
+      expect(name, id).toBe(
+        id === 'hersteller' && LEER.includes(id) ? `${ZIELGRUPPEN[id]} (noch keine Artikel)` : ZIELGRUPPEN[id as Id],
+      );
       expect(chip.text, `Chip ${i + 1}: nichts außer dem Link`).toBe(name);
       return { id: id as Id, pfad };
     });
@@ -289,12 +304,63 @@ test.describe('Zielgruppen', () => {
     expect(gefunden.map((k) => k.id).sort(), 'ein Chip je Zielgruppe').toEqual([...IDS].sort());
     expect(
       gefunden.filter((k) => k.pfad).map((k) => k.id),
-      'Chips mit Link: die Gruppen mit Artikeln',
-    ).toEqual(IDS.filter((z) => MIT_ARTIKELN.includes(z)));
+      'Chips mit Link: die Gruppen mit Artikeln und Hersteller',
+    ).toEqual(IDS.filter((z) => MIT_ARTIKELN.includes(z) || z === 'hersteller'));
     expect(
       gefunden.filter((k) => !k.pfad).map((k) => k.id),
-      'Chips ohne Link: die Gruppen ohne Artikel',
-    ).toEqual(IDS.filter((z) => LEER.includes(z)));
+      'Chips ohne Link: die Gruppen ohne Artikel außer Hersteller',
+    ).toEqual(IDS.filter((z) => LEER.includes(z) && z !== 'hersteller'));
+    // The linked chip of Hersteller looks like the other linked chips (class, border, background, type, padding,
+    // height), not like a plain one. A plain chip to compare with is added to the list for the measurement (the real
+    // data may have none), built with DOM methods as the page builds one.
+    const aussehen = await chips.evaluateAll((lis) => {
+      const stil = (el: HTMLElement) => {
+        const s = getComputedStyle(el);
+        return [
+          s.borderTopStyle,
+          s.borderTopWidth,
+          s.borderTopColor,
+          s.backgroundColor,
+          s.color,
+          s.fontSize,
+          s.fontWeight,
+          s.paddingTop,
+          s.paddingLeft,
+          s.borderRadius,
+          s.display,
+        ].join(' ');
+      };
+      const probeLi = document.createElement('li');
+      const probe = document.createElement('span');
+      probe.className = 'tag tag-leer';
+      probe.textContent = 'Probe (noch keine Artikel)';
+      probeLi.append(probe);
+      lis[0].parentElement!.append(probeLi);
+      const ohneLink = stil(probe);
+      probeLi.remove();
+      return {
+        ohneLink,
+        chips: lis.map((li) => {
+          const el = li.firstElementChild as HTMLElement;
+          return {
+            link: el.localName === 'a',
+            klasse: el.className,
+            stil: stil(el),
+            hoehe: Math.round(el.getBoundingClientRect().height * 10) / 10,
+          };
+        }),
+      };
+    });
+    const hersteller = aussehen.chips[gefunden.findIndex((k) => k.id === 'hersteller')];
+    const andereLinks = aussehen.chips.filter((a, i) => a.link && gefunden[i].id !== 'hersteller');
+    expect(andereLinks.length, 'linked chips of other groups (control)').toBeGreaterThan(0);
+    expect(hersteller.link, 'Hersteller: a link').toBe(true);
+    for (const a of andereLinks)
+      expect(
+        { klasse: hersteller.klasse, stil: hersteller.stil, hoehe: hersteller.hoehe },
+        'Hersteller as the other links',
+      ).toEqual({ klasse: a.klasse, stil: a.stil, hoehe: a.hoehe });
+    expect(hersteller.stil, 'Hersteller not as a plain chip').not.toBe(aussehen.ohneLink);
     for (const k of gefunden) if (k.pfad) expect((await request.get(k.pfad)).status(), k.pfad).toBe(200);
     expect(gefunden[0].id, 'erster Chip').toBe('einsteiger');
     expect(gefunden.at(-1)?.id, 'letzter Chip').toBe('hersteller');
@@ -345,8 +411,9 @@ test.describe('Zielgruppen', () => {
     }
   });
 
-  test('the empty Hersteller page says „Inhalte für Hersteller folgen.“, nothing about test results', async ({
+  test('the empty Hersteller page points to the test method and the blog, nothing about test results', async ({
     page,
+    baseURL,
   }) => {
     // Once Hersteller has a published article, tests/unit/zielgruppen-leer.test.ts still checks the text with synthetic
     // articles.
@@ -356,8 +423,16 @@ test.describe('Zielgruppen', () => {
     );
     await page.goto(seite('hersteller'));
     const inhalt = page.locator('main');
-    await expect(inhalt.locator('.box-info p').first()).toHaveText(HERSTELLER_LEER);
+    const absatz = inhalt.locator('.box-info p').first();
+    await expect(absatz).toHaveText(HERSTELLER_LEER);
+    expect(
+      await absatz
+        .getByRole('link')
+        .evaluateAll((as) => as.map((a) => [a.textContent?.trim(), (a as HTMLAnchorElement).href])),
+      'links of the paragraph',
+    ).toEqual(HERSTELLER_LINKS.map(([t, p]) => [t, new URL(p, baseURL!.replace(/\/?$/, '/')).href]));
     await expect(inhalt).not.toContainText(ALLGEMEIN_ANFANG);
+    await expect(inhalt).not.toContainText('Inhalte für Hersteller folgen.');
     await expect(inhalt).not.toContainText(/Testergebnis/i);
   });
 
@@ -573,5 +648,50 @@ test(
     expect(m.titel.breite, 'Überschrift bekommt den Rest neben der Fotospalte').toBeCloseTo(m.rest, 0);
     expect(m.noetig, 'Zeilen, die die Wörter der Überschrift brauchen').toBeLessThanOrEqual(4);
     expect(m.zeilen, 'Zeilen der Überschrift').toBeLessThanOrEqual(m.noetig);
+  },
+);
+
+test(
+  'the box of the page for left-handers opens the set finder of its language with „Linkshänder“ chosen, from 18 and for beginners, and the sets of that choice (operator, 1 January 2027)',
+  { tag: NUR_MOBIL_HELL },
+  async ({ page }) => {
+    const roh = rohSets();
+    const wahl: Kombination = { alter: 'ab18', hand: 'links', zweck: 'anfaenger' };
+    const seiten = [
+      { pfad: seite('linkshaender'), sprache: 'de', link: 'Set-Finder für Linkshänder', finder: 'set-finder/' },
+      {
+        pfad: 'en/blog/audience/left-handers/',
+        sprache: 'en',
+        link: 'set finder for left-handers',
+        finder: 'en/set-finder/',
+      },
+    ] as const;
+    for (const { pfad, sprache, link, finder } of seiten) {
+      await test.step(pfad, async () => {
+        const fehler: string[] = [];
+        page.removeAllListeners('pageerror');
+        page.on('pageerror', (e) => fehler.push(e.message));
+        await page.goto(pfad);
+        await page.getByRole('main').getByRole('link', { name: link, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`/${finder}#alter=ab18&hand=links&zweck=anfaenger$`));
+        const t = AUSWAHL_TEXTE[sprache];
+        await expect
+          .poll(
+            () =>
+              page
+                .locator('[data-setfinder] select')
+                .evaluateAll((s) => s.map((x) => (x as HTMLSelectElement).selectedOptions[0]?.textContent?.trim())),
+            'the dropdowns',
+          )
+          .toEqual([t.alter[wahl.alter], t.hand[wahl.hand], t.zweck[wahl.zweck]]);
+        const sets = erwartung(roh, wahl, sprache).treffer.map((x) => x.name[sprache]);
+        expect(sets.length, 'sets for left-handers from 18 for beginners (control)').toBeGreaterThan(0);
+        await expect(
+          page.getByRole('main').locator('[data-setfinder] [aria-live] .sf-name').getByRole('link'),
+          'the sets shown',
+        ).toHaveText(sets);
+        expect(fehler, 'script errors').toEqual([]);
+      });
+    }
   },
 );
