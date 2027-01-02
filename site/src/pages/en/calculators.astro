@@ -53,7 +53,7 @@ const jsonLd = [
     {schnurArtikel && (
       <p>
         How long does the cord need to be? The{' '}
-        <a href={`${url(pfadeEn.artikel(schnurArtikel.id))}#${SCHNUR_ANKER}`}>
+        <a href={`${url(pfadeEn.artikel(schnurArtikel.id))}#${SCHNUR_ANKER}`} data-schnur-link>
           cord calculator in the article ‘{einheitenSchuetzen(schnurArtikel.data.title)}’
         </a>{' '}
         will tell you.

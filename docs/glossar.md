@@ -710,3 +710,5 @@ Tabelle: Begriffe des Set-Finders
 | eine E-Mail schreiben (an den Betreiber)            | send me an email (nicht „write me an email“)                    |
 | Behördennamen (BayLDA)                              | englische Umschreibung plus deutscher Eigenname in Klammern     |
 | Hinweis auf maßgebliche Fassung                     | „This is a translation. The German version is legally binding.“ |
+| Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter (seit 02.01.2027) | Some links pass on a choice or your inputs in the page address |
+| im Verlauf deines Browsers                          | in your browser history                                         |

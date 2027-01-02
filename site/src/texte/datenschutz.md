@@ -68,7 +68,7 @@ Diese Website setzt keine Cookies und nutzt auch keinen anderen Speicher in dein
 
 Schriften, Skripte, Stylesheets und Bilder kommen ausschließlich von dieser Website. Es werden keine Inhalte von fremden Servern nachgeladen: keine externen Schriften, keine Videos, keine Karten und keine Social-Media-Knöpfe.
 
-Die [Rechner](../rechner/) und der [Set-Finder](../set-finder/) arbeiten direkt in deinem Browser. Deine Eingaben und deine Auswahl werden weder übertragen noch gespeichert. Kommst du von „Nach dem Feuerkurs“ oder von der Seite für Linkshänder zum Set-Finder oder wechselst du dort die Sprache, steht deine Auswahl in der Adresse der Seite. Sie wird nicht an meinen Server gesendet, kann aber im Verlauf deines Browsers stehen.
+Die [Rechner](../rechner/) und der [Set-Finder](../set-finder/) arbeiten direkt in deinem Browser. Deine Eingaben und deine Auswahl werden weder übertragen noch gespeichert. Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter, zum Beispiel beim Wechsel der Sprache, zum Schnur-Rechner oder zum Set-Finder. Sie werden nicht an meinen Server gesendet, können aber im Verlauf deines Browsers stehen.
 
 Artikel verlinken auf Quellen bei anderen Anbietern. Erst wenn du einen solchen Link anklickst, ruft dein Browser die fremde Seite auf. Dort gilt deren Datenschutzerklärung.
 

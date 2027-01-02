@@ -53,7 +53,7 @@ const jsonLd = [
     {schnurArtikel && (
       <p>
         Wie lang muss die Schnur sein? Das sagt dir der{' '}
-        <a href={`${url(pfade.artikel(schnurArtikel.id))}#${SCHNUR_ANKER}`}>
+        <a href={`${url(pfade.artikel(schnurArtikel.id))}#${SCHNUR_ANKER}`} data-schnur-link>
           Schnur-Rechner im Artikel „{einheitenSchuetzen(schnurArtikel.data.title)}“
         </a>
         .

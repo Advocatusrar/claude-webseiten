@@ -269,6 +269,7 @@ for (const key of Object.keys(regler))
   import daten from '../data/rechner.json';
   import { berechneLebensdauer, lebensdauerParameter, type RechnerDaten } from '../lib/rechner';
   import { lebensdauerAnzeigeEn } from '../lib/rechner-en';
+  import { verbindeUebergabe } from '../lib/rechner-uebergabe';
   import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl, type Vorweg } from '../lib/regler';
   const d = daten as unknown as RechnerDaten;
   const p = lebensdauerParameter(d);
@@ -289,5 +290,6 @@ for (const key of Object.keys(regler))
       if (before !== undefined) ansage(result.satz, before);
     }
     aktualisieren();
+    verbindeUebergabe(root);
   });
 </script>

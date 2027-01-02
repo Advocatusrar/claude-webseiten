@@ -1,10 +1,12 @@
-// The privacy policy on the choice of the set finder in the address (src/texte/datenschutz.md, src/texte/en/privacy.md),
-// rendered with the Astro container in German and English. Since 2 January 2027 (operator) the paragraph on the
-// calculators and the set finder names both pages that link the set finder with a choice in the fragment: „Nach dem
-// Feuerkurs“ (the age calculator there) and the page for left-handers (its box, src/lib/finder-fragment.ts), besides the
-// language link of the set finder. Written out: the whole paragraph with its two links, and the date of the policy,
-// „2. Januar 2027“ / "2 January 2027" (the English one the translation of the German, docs/glossar.md). The old
-// paragraph, which named only „Nach dem Feuerkurs“, and the old date are gone.
+// The privacy policy on choices and inputs in the address (src/texte/datenschutz.md, src/texte/en/privacy.md), rendered
+// with the Astro container in German and English. Since 2 January 2027 (operator, M26 26a, the inputs of the
+// calculators go along to the cord calculator and to the other language, src/lib/rechner-uebergabe.ts) the paragraph on
+// the calculators and the set finder says that some links pass on a choice or the reader's inputs in the address, for
+// example on the switch of language, to the cord calculator or to the set finder, and that they are not sent to the
+// server but can stand in the history of the browser (in the plural: inputs too, not only a choice). It replaces the two
+// sentences from „Kommst du von …“ of 1 January 2027, which named only the ways to the set finder. Written out: the whole
+// paragraph with its two links, and the date of the policy, unchanged „2. Januar 2027“ / "2 January 2027" (the English
+// one the translation of the German, docs/glossar.md). The sentences replaced and the older date are gone.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { absoluteUrl, url } from '../../src/lib/url';
@@ -32,32 +34,42 @@ const SEITEN = {
     komponente: Datenschutz,
     pfad: 'datenschutz/',
     absatz:
-      'Die Rechner und der Set-Finder arbeiten direkt in deinem Browser. Deine Eingaben und deine Auswahl werden weder übertragen noch gespeichert. Kommst du von „Nach dem Feuerkurs“ oder von der Seite für Linkshänder zum Set-Finder oder wechselst du dort die Sprache, steht deine Auswahl in der Adresse der Seite. Sie wird nicht an meinen Server gesendet, kann aber im Verlauf deines Browsers stehen.',
+      'Die Rechner und der Set-Finder arbeiten direkt in deinem Browser. Deine Eingaben und deine Auswahl werden weder übertragen noch gespeichert. Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter, zum Beispiel beim Wechsel der Sprache, zum Schnur-Rechner oder zum Set-Finder. Sie werden nicht an meinen Server gesendet, können aber im Verlauf deines Browsers stehen.',
     links: [
       ['Rechner', 'rechner/'],
       ['Set-Finder', 'set-finder/'],
     ],
     stand: 'Stand dieser Datenschutzerklärung: 2. Januar 2027.',
-    alt: [/Kommst du von „Nach dem Feuerkurs“ zum Set-Finder/, /31\. Dezember 2026/],
+    alt: [
+      /Kommst du von „Nach dem Feuerkurs“/,
+      /steht deine Auswahl in der Adresse/,
+      /Sie wird nicht an meinen Server/,
+      /31\. Dezember 2026/,
+    ],
   },
   en: {
     komponente: Privacy,
     pfad: 'en/privacy/',
     absatz:
-      'The calculators and the set finder work directly in your browser. Your inputs and your choices are neither transmitted nor stored. If you come to the set finder from ‘After the fire-lighting course’ or from the page for left-handers, or switch language there, your choice is part of the page address. It is not sent to my server, but it can appear in your browser history.',
+      'The calculators and the set finder work directly in your browser. Your inputs and your choices are neither transmitted nor stored. Some links pass on a choice or your inputs in the page address, for example when you switch language or go to the cord calculator or the set finder. They are not sent to my server, but they can appear in your browser history.',
     links: [
       ['calculators', 'en/calculators/'],
       ['set finder', 'en/set-finder/'],
     ],
     stand: 'This privacy policy was last updated on 2 January 2027.',
-    alt: [/from ‘After the fire-lighting course’ or switch language/, /31 December 2026/],
+    alt: [
+      /If you come to the set finder/,
+      /your choice is part of the page address/,
+      /It is not sent to my server/,
+      /31 December 2026/,
+    ],
   },
 } as const;
 
-describe.each(['de', 'en'] as const)('%s privacy policy: the choice of the set finder in the address', (sprache) => {
+describe.each(['de', 'en'] as const)('%s privacy policy: choices and inputs in the address', (sprache) => {
   const soll = SEITEN[sprache];
 
-  it('the paragraph on the set finder names the page after the course and the page for left-handers, once, with its two links; the date of 2 January 2027; the old wording and date gone', async () => {
+  it('the paragraph on the calculators and the set finder says that some links pass on a choice or the inputs in the address (2 January 2027), once, with its two links; the date of 2 January 2027; the old wording and date gone', async () => {
     const adresse = new URL(url(soll.pfad), ORIGIN);
     const html = await container.renderToString(soll.komponente as Komponente, { request: new Request(adresse) });
     const main = /<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';

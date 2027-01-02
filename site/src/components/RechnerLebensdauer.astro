@@ -2,7 +2,8 @@
 // Calculator 1: rough lifetime of a ferro rod, as a range. Server-rendered with the default values of the reader's own
 // rod (works without JavaScript); the script below recalculates on input and fills in a measured rod.
 // Formula and formatting live in src/lib/rechner.ts (shared with the client), the measured rods in
-// src/lib/rechner-staebe.ts.
+// src/lib/rechner-staebe.ts. The inputs go along to the page in the other language, the rod also to the cord calculator
+// (src/lib/rechner-uebergabe.ts, operator, 2 January 2027).
 import { getCollection } from 'astro:content';
 import En from './RechnerLebensdauerEn.astro';
 import daten from '../data/rechner.json';
@@ -255,6 +256,7 @@ const pw = (key: string) => {
 <script>
   import daten from '../data/rechner.json';
   import { berechneLebensdauer, lebensdauerAnzeige, lebensdauerParameter, type RechnerDaten } from '../lib/rechner';
+  import { verbindeUebergabe } from '../lib/rechner-uebergabe';
   import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl, type Vorweg } from '../lib/regler';
 
   const d = daten as unknown as RechnerDaten;
@@ -280,5 +282,6 @@ const pw = (key: string) => {
     }
 
     aktualisieren();
+    verbindeUebergabe(root);
   });
 </script>
