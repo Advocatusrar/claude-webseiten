@@ -92,7 +92,8 @@ oben; die Vorbereitungsgrafik nennt sie kurz, andere Stellen verlinken den Siche
 Vorbereitungsgrafik und beschriftetes Foto kommen aus `src/components/feuerstahl/`. Nach dem ersten Abschnitt steht die
 nummerierte Anleitung „Feuerstahl benutzen: Schritt für Schritt“ („How to use a ferro rod: step by step“), alles sichtbar,
 direkt dahinter die Fehlersuche „Wo hakt es?“, dann „Was ist grundsätzlich …“; eine Checkliste gibt es in diesem Artikel
-nicht (01.01.2027). Die Fehlersuche verlinkt „Schritt 1“ der Anleitung. Über den Schritten steht neben dem
+nicht (01.01.2027). Die Fehlersuche verlinkt „Schritt 1“ der Anleitung. Ihre Fälle zeigen vor der Nummer denselben Pfeil wie alle anderen
+Aufklapper, aus einer Regel in `global.css`, kein Plus und Minus (02.01.2027). Über den Schritten steht neben dem
 Sicherheitscheck, dass Kinder zuerst ohne Zunder üben, mit Link auf den Ablauf im Kinderartikel (01.01.2027).
 Wer in „Feuerstahl richtig benutzen“ die H2 des ersten Abschnitts, zur Anleitung, zu den Grundlagen, zum Zunder oder zur
 Sicherheit ändert, zieht die Anker in `Praxis.astro`, `Funkenhilfe.astro`, `src/lib/sprungknoepfe.ts` und
@@ -104,6 +105,11 @@ die USA; die englische behält beides (Entscheidung vom 30.12.2026). Startstellu
 liegt die Hand mit dem Striker, nicht die Stabspitze (Entscheidung vom 30.12.2026). So steht es in der Anleitung
 (Schritt 3), in der Fehlersuche, im Schnur-Artikel und im Testprotokoll in `src/texte/testmethodik.md`. Der Punkt „Den Feuerstab möglichst nah am Zunder
 ansetzen.“ in „Feuerstahl richtig benutzen“ ist Text des Betreibers und bleibt: Er nennt den Stab, nicht die Spitze.
+
+**Links zur nächsten Seite** (Entscheidung vom 02.01.2027, Wortlaut des Betreibers): Der Schnur-Artikel endet im „Fazit“ mit
+dem eigenen Absatz „Welche Maße die gemessenen Sets haben, zeigt der Vergleichstest.“ In „Feuerstahl richtig benutzen“ nennt
+die Liste „Wo findest du mehr dazu?“ den Set-Finder: „Drei Angaben, und du siehst, welches gemessene Set am besten zu dir
+passt.“ Beides in beiden Sprachen.
 
 **Aufbau des Kauf-Artikels** (`feuerstahl-worauf-achten` und Übersetzung; Entscheidung des Betreibers vom 02.01.2027):
 „Kurz gesagt“ mit vier Punkten; „Worauf solltest du beim Kauf achten?“ (Tabelle mit Produktart, Striker, Durchmesser und

@@ -2,9 +2,10 @@
 // The set finder, German or English: three native dropdowns (age group, hand, purpose), the result region and the note.
 // Logic and data: src/lib/setfinder.ts (computed from src/content/produkte at build time, nothing entered by hand), texts:
 // src/lib/setfinder-texte.ts, one result: SetfinderErgebnis.astro. The page contains the result of each of the 40
-// combinations as a <template>; the script (src/lib/setfinder-client.ts, a file of the site itself: script-src 'self')
-// only switches which one is shown. The start combination is in the HTML already, so without a choice in the address
-// nothing jumps when the script runs.
+// combinations as a <template>; under the result, outside the announced region, one line leads on to the cord calculator,
+// the article on using a rod and the page on the test method (operator, 2 January 2027); the script
+// (src/lib/setfinder-client.ts, a file of the site itself: script-src 'self') only switches which one is shown. The start
+// combination is in the HTML already, so without a choice in the address nothing jumps when the script runs.
 // Without JavaScript (no mark `mit-skript` on <html>, src/lib/mit-skript.js) the dropdowns and the result are not shown;
 // a link to the comparison overview stands instead (operator's rule), and the page claims no result it cannot switch.
 // The result region is aria-live="polite": a change of a dropdown is announced. A choice can come in the fragment of the
@@ -30,6 +31,7 @@ import { artikelpaare } from '../lib/artikelpaare';
 import { alleArtikel } from '../lib/blog';
 import { nachweis } from '../lib/messdaten';
 import { freigegebeneProduktseitenAdressen } from '../lib/produktseiten';
+import { SCHNUR_ANKER } from '../lib/rechner-marke';
 import type { Sprache } from '../lib/sprache';
 import { pfade, pfadeEn, url } from '../lib/url';
 
@@ -56,12 +58,18 @@ const start = ergebnisse.find((e) => schluessel(e.auswahl) === schluessel(STARTW
 const seitenAdressen = await freigegebeneProduktseitenAdressen(sprache);
 const link = (id: string) => url(seitenAdressen[id] ?? `${seiten.vergleichstest}#${id}`);
 const tabelle = url(`${seiten.vergleichstest}#sets`);
-// The supervision sentence under 18 links to the article on children, only while that article is published.
-const kinderArtikel =
-  sprache === 'en'
-    ? (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en
-    : (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
-const aufsichtAdresse = kinderArtikel && url(`${seiten.artikel(kinderArtikel.id)}#${t.regel.aufsicht.anker}`);
+// An article is linked only while it is published (German id, in English its translation), with the anchor if given.
+const veroeffentlicht = sprache === 'en' ? await artikelpaare() : await alleArtikel();
+const artikelAdresse = (deutsch: string, anker?: string) => {
+  const artikel = veroeffentlicht.map((e) => ('de' in e ? [e.de.id, e.en.id] : [e.id, e.id]));
+  const id = artikel.find(([de]) => de === deutsch)?.[1];
+  return id && url(`${seiten.artikel(id)}${anker ? `#${anker}` : ''}`);
+};
+// The supervision sentence under 18 links to the article on children.
+const aufsichtAdresse = artikelAdresse('feuerstahl-mit-kindern', t.regel.aufsicht.anker);
+// The line under the result; without the published article its words stand without a link.
+const schnurAdresse = artikelAdresse('verbindung-shockcord-worauf-achten', SCHNUR_ANKER);
+const benutzenAdresse = artikelAdresse('feuerstahl-benutzen');
 
 const felder = [
   { feld: 'alter', id: 'sf-alter', ...t.auswahl.alter, werte: ALTERSGRUPPEN, start: STARTWAHL.alter },
@@ -112,6 +120,12 @@ const felder = [
         />
       </template>
     ))}
+
+    <p class="sf-weiter">
+      {t.weiter.einstieg} {schnurAdresse ? <a href={schnurAdresse}>{t.weiter.schnur}</a> : t.weiter.schnur}{' '}
+      {t.weiter.und} {benutzenAdresse ? <a href={benutzenAdresse}>{t.weiter.benutzen}</a> : t.weiter.benutzen}.{' '}
+      {t.weiter.messen} <a href={url(seiten.testmethode)}>{t.weiter.methode}</a>.
+    </p>
 
     <aside class="box box-hinweis sf-hinweis" aria-label={t.hinweis.titel}>
       <p>

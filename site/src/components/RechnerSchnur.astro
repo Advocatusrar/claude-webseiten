@@ -1,7 +1,8 @@
 ---
 // Calculator 3: how long to cut the cord. It stands in an article at the mark <!-- rechner-schnur --> (lib/rechner-marke.ts).
 // Server-rendered with the default values of the reader's own parts (works without JavaScript); the script below
-// recalculates on input and fills in measured parts. Formula in src/lib/rechner.ts, constants in src/data/rechner.json,
+// recalculates on input and fills in measured parts; a rod or all inputs can come in the address (operator, 2 January
+// 2027, src/lib/rechner-uebergabe.ts). Formula in src/lib/rechner.ts, constants in src/data/rechner.json,
 // texts in src/lib/rechner-schnur-texte.ts, the measured parts from the product data (src/lib/rechner-staebe.ts).
 // German and, with `sprache="en"`, English: the same markup and script, the section carries data-sprache. It uses the classes of the other calculators, plus .ergebnis-gross (styles/global.css).
 import { getCollection } from 'astro:content';
@@ -198,6 +199,7 @@ const start = berechneSchnur(
   import { einheitenSchuetzen } from '../lib/einheiten';
   import { berechneSchnur, passendesParacord, type SchnurArt, type SchnurDaten } from '../lib/rechner';
   import { SCHNUR_TEXTE } from '../lib/rechner-schnur-texte';
+  import { verbindeUebergabe } from '../lib/rechner-uebergabe';
   import {
     erstelleAnsage,
     leseZahl,
@@ -343,5 +345,6 @@ const start = berechneSchnur(
     }
 
     aktualisieren();
+    verbindeUebergabe(root);
   });
 </script>

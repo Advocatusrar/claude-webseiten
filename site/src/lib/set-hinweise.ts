@@ -8,7 +8,8 @@
 // geeignet" refers to.
 // STRIKER_HINWEISE are the notes on the striker of a set (operator, 1 January 2027), for the card (under the marks, or in
 // their place on a card without marks) and for the set finder (src/components/SetfinderErgebnis.astro). Where they name
-// the Wildo striker, they say that it only comes in its set (operator, 2 January 2027).
+// the Wildo striker, they say that it only comes in its set (operator, 2 January 2027): on the cards and in the set finder,
+// also for the Ours Furtif XL with that striker.
 // An id that is no measured set stops the build (`pruefeSetHinweise`, called by the two comparison pages with the sets
 // of the whole collection).
 import type { Messungen } from './messdaten';
@@ -77,10 +78,14 @@ const ZU_WEICH: Record<Sprache, string> = {
   en: `${pfadeEn.artikel('buying-a-striker')}#does-every-striker-suit-every-rod`,
 };
 
-/** Where to get the Wildo striker, for the Silent Bushcraft XXXL recommended with it (operator, 2 January 2027). */
+/** Where to get the Wildo striker, wherever a set is recommended with it (operator, 2 January 2027). */
 const WILDO_NUR_IM_SET: Record<Sprache, string> = {
   de: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
   en: 'The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.',
+};
+const NUR_IM_SET: Record<Sprache, Textteil[]> = {
+  de: [{ text: WILDO_NUR_IM_SET.de }],
+  en: [{ text: WILDO_NUR_IM_SET.en }],
 };
 
 /**
@@ -128,8 +133,9 @@ export const STRIKER_HINWEISE: Readonly<
         { text: ' for children and teenagers up to age 14.' },
       ],
     },
-    finderAndererStriker: { de: [{ text: WILDO_NUR_IM_SET.de }], en: [{ text: WILDO_NUR_IM_SET.en }] },
+    finderAndererStriker: NUR_IM_SET,
   },
+  'set-ours-furtif-xl-wildo-striker': { karte: NUR_IM_SET, finder: NUR_IM_SET },
   'set-outdoor-ninja-the-legend-xxxl': { karte: EINE_KANTE, finder: EINE_KANTE },
   'set-oedland-xxl-20-cm': { finder: EINE_KANTE },
 };

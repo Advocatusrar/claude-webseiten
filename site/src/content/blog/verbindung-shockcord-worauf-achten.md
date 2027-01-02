@@ -158,6 +158,8 @@ Tabelle: Lochdurchmesser und dickste passende Schnur, gerechnet für undehnbare 
 
 Die mitgelieferte Schnur ist für die Pullback-Technik meistens zu kurz. Meine Empfehlung ist Shockcord. Mit Paracord brauchst du rund 50 cm Schlaufenlänge, plus 5 cm extra für den Knoten. Shockcord schneide ich auf die berechnete Länge für das jeweilige Set zu, die Dehnung ist dann meine Reserve. Miss dein Set nach und achte beim Tausch auf die Löcher. Und dann bastle dir direkt auch einen [guten Striker](../striker-worauf-achten/) an dein Set. =)
 
+Welche Maße die gemessenen Sets haben, zeigt der [Vergleichstest](../../vergleichstest/).
+
 ## Messwerte im Detail
 
 ### Wie lang war der Zug ohne Schnur?

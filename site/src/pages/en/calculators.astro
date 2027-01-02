@@ -17,8 +17,11 @@ const krumen: Krume[] = [
   { name: 'Calculators', pfad: pfadeEn.rechner },
 ];
 // The cord calculator stands in an article only (mark <!-- rechner-schnur -->), so this page links there; without the
-// published article there is no paragraph.
-const schnurArtikel = (await alleArtikelEn()).find((a) => a.data.original === 'verbindung-shockcord-worauf-achten');
+// published article there is no paragraph. The chosen rod goes along (data-schnur-link, src/lib/rechner-uebergabe.ts).
+const artikel = await alleArtikelEn();
+const schnurArtikel = artikel.find((a) => a.data.original === 'verbindung-shockcord-worauf-achten');
+// The article on buying, named in the last paragraph while it is published.
+const kaufArtikel = artikel.find((a) => a.data.original === 'feuerstahl-worauf-achten');
 const description =
   'Two calculators for ferro rods: how long does a rod last, and what is its minimum length from age 18? All values with origins, the formula for the first.';
 
@@ -53,11 +56,22 @@ const jsonLd = [
     {schnurArtikel && (
       <p>
         How long does the cord need to be? The{' '}
-        <a href={`${url(pfadeEn.artikel(schnurArtikel.id))}#${SCHNUR_ANKER}`}>
+        <a href={`${url(pfadeEn.artikel(schnurArtikel.id))}#${SCHNUR_ANKER}`} data-schnur-link>
           cord calculator in the article ‘{einheitenSchuetzen(schnurArtikel.data.title)}’
         </a>{' '}
         will tell you.
       </p>
     )}
+    {/* Translation of the text by the operator (approved on 2027-01-02) */}
+    <p>
+      Which set suits you? The <a href={url(pfadeEn.setFinder)}>set finder</a> will show you.
+      {kaufArtikel && (
+        <>
+          {' '}
+          What to look for when buying is covered in the article{' '}
+          <a href={url(pfadeEn.artikel(kaufArtikel.id))}>{einheitenSchuetzen(kaufArtikel.data.title)}</a>.
+        </>
+      )}
+    </p>
   </div>
 </Base>

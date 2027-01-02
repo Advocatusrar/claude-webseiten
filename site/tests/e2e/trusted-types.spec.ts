@@ -6,7 +6,10 @@
 // result of the chosen combination from a <template>), also loaded with a choice in the fragment of its address (with
 // markup as one value), which it takes over, writes back after a change and reads again when the fragment changes, and
 // the German page after the fire-lighting course, whose age calculator gives the link to the set finder its choice as
-// the fragment (operator, 31 December 2026). astro preview sends no headers, so each test
+// the fragment (operator, 31 December 2026); since 2 January 2027 (operator, src/lib/rechner-uebergabe.ts) the German
+// calculators and the cord calculator in its article loaded with inputs in the fragment of their address (markup as one
+// value), which they take over, remove from the address and, after a change, write onto the language link. astro
+// preview sends no headers, so each test
 // puts the policy of docker/nginx.conf on the response of its page (against the image it replaces the same value),
 // records every securitypolicyviolation and uncaught error while the scripts load and while the menu button and the
 // calculator fields and the dropdowns of the set finder are used, and last proves the policy is in force: an innerHTML assignment of a string throws, and
@@ -51,6 +54,10 @@ async function lebensdauerFertig(page: Page): Promise<void> {
   await expect(page.locator(`${LEBENSDAUER} #ld-durchmesser_mm`)).toHaveValue('7.5');
   await expect(page.locator(`${LEBENSDAUER} [data-ansage]`)).not.toBeEmpty();
 }
+
+/** The link to the page in the other language in the header, by its name. */
+const sprachlink = (page: Page, name: string) =>
+  page.locator('header').getByRole('navigation').getByRole('link', { name, exact: true }).first();
 
 const SEITEN: { pfad: string; name: string; bedienen: (page: Page) => Promise<void> }[] = [
   { pfad: '', name: 'German start page', bedienen: menue },
@@ -102,6 +109,41 @@ const SEITEN: { pfad: string; name: string; bedienen: (page: Page) => Promise<vo
       await expect(page).toHaveURL(/\/set-finder\/#alter=9-11&hand=links&zweck=camping$/);
       await page.evaluate(() => (location.hash = '#alter=15-17'));
       await expect(region).toHaveAttribute('data-aktuell', '15-17|links|camping');
+    },
+  },
+  {
+    pfad: 'rechner/#stab=stab-forest-fundamentals-beast-8-zoll&alter=45&hand=links&zuege_pro_zuendung=%3Cimg%20src%3Dx%3E',
+    name: 'German calculators with inputs in the fragment',
+    bedienen: async (page) => {
+      // As loaded: the rod, the age and the hand of the fragment, not the markup; the address without it; a change goes
+      // onto the language link with them.
+      await expect(page.locator(`${LEBENSDAUER} #ld-stab`)).toHaveValue('stab-forest-fundamentals-beast-8-zoll');
+      await expect(page.locator(`${ALTER} #alt-alter-zahl`)).toHaveValue('45');
+      await expect(page.locator(ALTER).getByRole('radio', { name: 'Links', exact: true })).toBeChecked();
+      await expect(page.locator(`${LEBENSDAUER} #ld-zuege_pro_zuendung-zahl`)).toHaveValue('5');
+      await expect(page).toHaveURL(/\/rechner\/$/);
+      await page.locator(`${LEBENSDAUER} #ld-zuendungen_pro_woche-zahl`).fill('4');
+      await expect(sprachlink(page, 'EN (English)')).toHaveAttribute(
+        'href',
+        /\/en\/calculators\/#stab=stab-forest-fundamentals-beast-8-zoll&zuendungen_pro_woche=4&hand=links&alter=45$/,
+      );
+    },
+  },
+  {
+    pfad: 'blog/verbindung-shockcord-worauf-achten/#rechner-schnur&stab=stab-ours-furtif-xl&schnur=paracord&loch_mm=%3Cscript%3E',
+    name: 'German cord calculator with inputs in the fragment',
+    bedienen: async (page) => {
+      const r = page.locator('[data-rechner="schnur"]');
+      await expect(r.locator('#sr-stab')).toHaveValue('stab-ours-furtif-xl');
+      await expect(r.getByRole('radio', { name: 'Paracord', exact: true })).toBeChecked();
+      // the hole the two measured parts fill, not the markup
+      await expect(r.locator('#sr-loch_mm')).toHaveValue(/^\d+,\d+$/);
+      await expect(page).toHaveURL(/\/verbindung-shockcord-worauf-achten\/#rechner-schnur$/);
+      await r.locator('#sr-striker').selectOption('striker-sharpal-129n');
+      await expect(sprachlink(page, 'EN (English)')).toHaveAttribute(
+        'href',
+        /\/en\/blog\/paracord-or-shock-cord\/#stab=stab-ours-furtif-xl&striker=striker-sharpal-129n&schnur=paracord$/,
+      );
     },
   },
   {

@@ -4,8 +4,9 @@
 // src/data/rechner.json),
 // "Rechtshänder", "Für Anfänger"; on a phone (390 × 844) the heading, the three dropdowns, one below the other, and the
 // start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
-// 1560 px (German) and 1540 px (English) high as loaded (nothing folded), since 25 December 2026 (operator's decision:
-// the rule text names the two sharp edges in the start state too; before 1520 and 1500 px, MAX_HOEHE below). Since
+// 1620 px (German) and 1600 px (English) high as loaded (nothing folded), since 2 January 2027 (operator's decision: the
+// line under the result that leads on, M27 27a; from 25 December 2026 1560 and 1540 px, before 1520 and 1500 px,
+// MAX_HOEHE below). Since
 // 23 December 2026 these bounds hold for the page without the band of the operator's drawing above the footer (his
 // decision; the band: bergzeichnung.spec.ts): the height measured is that of the page
 // less the height of the band, which has to be there (one band with the drawing, drawn and with a height), so that
@@ -57,8 +58,10 @@
 // The decisions of 1 January 2027 as the script shows the 40 results (German, in the same run through them): the
 // sentence „Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.“ in exactly the results
 // where such a set would be first by the order (erwartung().nurAlternative), and the notes on the striker of a set
-// (the Silent Bushcraft up to 14 „zu weich“, the Outdoor Ninja and the Ödland one sharp edge) as often as the result
-// shows those sets; the note in normal text, its links too, with a small space (at most 0.5 rem above and below).
+// (the Silent Bushcraft up to 14 „zu weich“, from 15 that the Wildo striker only comes in its set, the Outdoor Ninja and
+// the Ödland one sharp edge) as often as the result shows those sets; since 2 January 2027 the note on the Wildo striker
+// on the Ours Furtif XL + Wildo-Striker too, at every age, so up to 14 exactly as often as the result shows that set;
+// the note in normal text, its links too, with a small space (at most 0.5 rem above and below).
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
@@ -110,22 +113,25 @@ const STRIKER_HINWEIS: Record<StrikerHinweis, string> = {
   // operator, 2 January 2027: from 15, where the set is shown with the Wildo striker
   nurImSet: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
 };
+/** The set shown with the Wildo striker in every age group, by the name the German result gives it (2 January 2027). */
+const OURS_WILDO = 'Ours Furtif XL + Wildo-Striker';
 /** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
 const HANDY = { width: 390, height: 844 };
 /**
  * The operator's bound for the page on a phone, per language, without the band of the drawing above the footer (his
  * decision of 23 December 2026). His estimate "at most about 1500 px high" (14 December 2026), for German 1520 px from
- * 18 December 2026 (the rule sentence for adults); since 25 December 2026 German 1560 px and English 1540 px (his
- * decision: the rule text names the two sharp edges in the start state too).
+ * 18 December 2026 (the rule sentence for adults); from 25 December 2026 German 1560 px and English 1540 px (his
+ * decision: the rule text names the two sharp edges in the start state too); since 2 January 2027 German 1620 px and
+ * English 1600 px (his decision: the line under the result that leads on, M27 27a).
  */
-const MAX_HOEHE: Record<Sprache, number> = { de: 1560, en: 1540 };
+const MAX_HOEHE: Record<Sprache, number> = { de: 1620, en: 1600 };
 /**
  * The bound of the height as loaded per font, each forced as the page font where it is installed. The operator's
  * bound holds in the fonts close to those of phones: Inter (system-ui on the machine these tests were written on)
  * and Liberation Sans (the metrics of Arial, from the font list of the page; installed in the CI). DejaVu Sans
  * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher, so it has a bound of its
  * own: 1700 px since 14 December 2026, without the band of the drawing since 23 December 2026, unchanged on
- * 25 December 2026. Measured without the band on 1 January 2027, with the sentence on the two sharp edges and the
+ * 25 December 2026 and on 2 January 2027. Measured without the band on 1 January 2027, with the sentence on the two sharp edges and the
  * Silent Bushcraft set with the Wildo striker from 15: German 1498 px (Inter), 1456 px (Liberation Sans) and 1590 px
  * (DejaVu Sans), English 1481 px, 1462 px and 1481 px.
  */
@@ -432,13 +438,18 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
       }),
       'results with the sentence on the alternatives or the notes on the striker where they do not belong, or without them',
     ).toEqual(ergebnisse.map(([k]) => [kombiSchluessel(k), true, true, true, true]));
-    // the note from 15 only from 15 (2 January 2027): in no result of an age group up to 14
+    // the note on the Wildo striker (2 January 2027) up to 14 only with the Ours Furtif XL + Wildo-Striker, once per
+    // box of that set (the Silent Bushcraft has it from 15 only); by the name the result shows
     expect(
       ergebnisse
-        .filter(([k, t]) => !ab15(k.alter) && t.includes(STRIKER_HINWEIS.nurImSet))
-        .map(([k]) => kombiSchluessel(k)),
-      'results up to 14 with the note on the Wildo striker',
+        .filter(([k, t]) => !ab15(k.alter) && zaehlen(t, STRIKER_HINWEIS.nurImSet) !== zaehlen(t, OURS_WILDO))
+        .map(([k, t]) => [kombiSchluessel(k), zaehlen(t, STRIKER_HINWEIS.nurImSet), zaehlen(t, OURS_WILDO)]),
+      'results up to 14 with the note on the Wildo striker other than once per box of the Ours Furtif',
     ).toEqual([]);
+    expect(
+      ergebnisse.some(([k, t]) => !ab15(k.alter) && t.includes(OURS_WILDO)),
+      'a result up to 14 with the Ours Furtif (control)',
+    ).toBe(true);
     expect(
       ergebnisse.filter(([, t]) => t.includes(NUR_ALTERNATIVE)),
       'results with the sentence (control)',

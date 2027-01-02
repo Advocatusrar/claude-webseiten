@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29, 2026-12-30 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29, 2026-12-30, 2027-01-01 und 2027-01-02): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Using a ferro rod properly: beginner basics"
 description: "Expose the shiny metal, hold the striker still at a suitable angle, pull the rod back: how beginners strike their first sparks with a ferro rod."
 pubDate: 2026-12-04
-stand: 2027-01-01
-updatedDate: 2027-01-01
+stand: 2027-01-02
+updatedDate: 2027-01-02
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -200,4 +200,5 @@ The aim of this website is to accompany you from the first spark in the simplest
 
 - [Buying a ferro rod: what to look for](../buying-a-ferro-rod/): This explains what to look for in a rod before you buy one, and what is known about wet conditions, storage and durability.
 - [Ferro rods with children: what parents should look out for](../ferro-rods-with-children/): This is the article on supervision, space and water for putting out fires when children strike sparks.
+- [Set finder](../../set-finder/): Three choices, and you will see which measured set suits you best.
 - [Comparison](../../comparison/): Here you will find my dimensions of rods, strikers and sets.

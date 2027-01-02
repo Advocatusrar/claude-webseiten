@@ -2,8 +2,9 @@
 // Language switcher (DE | EN) for pages with a counterpart (docs/spec-englisch.md, item 3). The
 // header passes the pair only if both pages are indexable, like the hreflang alternates, or if the pair
 // is noindex but keeps the switcher (sprachwahlTrotzNoindex, Base.astro).
-// Plain links to the counterpart page: no script of its own, no cookie, no redirect (only the set finder's script adds
-// its choice to the link to the other language, src/lib/setfinder-client.ts). The current language
+// Plain links to the counterpart page: no script of its own, no cookie, no redirect (only the scripts of the set finder
+// and the calculators add the choice or the inputs to the link to the other language, src/lib/setfinder-client.ts and
+// src/lib/rechner-uebergabe.ts). The current language
 // links to the page itself and is marked with aria-current. Each link carries the language of its
 // target (hreflang) and is spoken in that language (lang). The visible label (DE) stays part of
 // the accessible name, followed by the language name for screen readers: "DE (Deutsch)".

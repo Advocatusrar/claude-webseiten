@@ -433,6 +433,19 @@ export function setzeText(root: HTMLElement, feld: string, rohtext: string): voi
 /** What is read before a result: a text, or a function that gives it when it is read. */
 export type Vorweg = string | (() => string);
 
+// Set while values that came with the address are taken over (ohneAnsage).
+let still = false;
+
+/** Runs `tun` without an announcement: a page that opens with values brought along is read like any other page. */
+export function ohneAnsage(tun: () => void): void {
+  still = true;
+  try {
+    tun();
+  } finally {
+    still = false;
+  }
+}
+
 /**
  * Screen reader announcement via the visually hidden role="status" element
  * [data-ansage] inside root. Only announces once the input has paused for 400 ms,
@@ -448,7 +461,7 @@ export function erstelleAnsage(root: HTMLElement, verzoegerung = 400): (text: st
   // Kept while further changes (dragging a slider) replace the waiting text, so it is not lost.
   let vorspann: Vorweg = '';
   return (text: string, vorweg: Vorweg = '') => {
-    if (!region) return;
+    if (!region || still) return;
     if (vorweg) vorspann = vorweg;
     clearTimeout(warten);
     clearTimeout(leeren);

@@ -151,6 +151,8 @@ Table: Hole diameter and the thickest cord that fits, calculated for non-stretch
 
 The supplied cord is usually too short for the pull-back technique. My recommendation is shock cord. With paracord, you need a loop length of about 50 cm, plus an extra 5 cm for the knot. I cut shock cord to the calculated length for each set, and the stretch is then my reserve. Measure your set, and when you change the cord, check the holes. And while you are at it, attach a [good striker](../buying-a-striker/) to your set too. =)
 
+The [comparison](../../comparison/) shows the dimensions of the measured sets.
+
 ## The measurements in detail
 
 ### How long was the pull without cord?
