@@ -68,7 +68,7 @@ This website sets no cookies and uses no other storage in your browser either, s
 
 Fonts, scripts, stylesheets and images come exclusively from this website. No content is loaded from third-party servers: no external fonts, no videos, no maps and no social media buttons.
 
-The [calculators](../calculators/) and the [set finder](../set-finder/) work directly in your browser. Your inputs and your choices are neither transmitted nor stored. Some links pass on a choice or your inputs in the page address, for example when you switch language or go to the cord calculator or the set finder. They are not sent to my server, but they can appear in your browser history.
+The [calculators](../calculators/) and the [set finder](../set-finder/) work directly in your browser. Your inputs and your choices are neither transmitted nor stored. Some links pass on a choice or your inputs in the page address, for example when you switch language or go to the cord calculator or the set finder. In the set finder, a choice you have changed can also appear in the address. These details are not sent to my server, but they can appear in your browser history.
 
 Articles link to sources from other providers. Only when you click such a link does your browser open the third-party page. Its privacy policy applies there.
 

@@ -744,4 +744,5 @@ Tabelle: Begriffe des Set-Finders
 | Behördennamen (BayLDA)                              | englische Umschreibung plus deutscher Eigenname in Klammern     |
 | Hinweis auf maßgebliche Fassung                     | „This is a translation. The German version is legally binding.“ |
 | Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter (seit 02.01.2027) | Some links pass on a choice or your inputs in the page address |
+| Im Set-Finder kann auch deine geänderte Auswahl in der Adresse stehen. (seit 02.01.2027) | In the set finder, a choice you have changed can also appear in the address. |
 | im Verlauf deines Browsers                          | in your browser history                                         |

@@ -1,21 +1,24 @@
 // The privacy policy on choices and inputs in the page address (src/texte/datenschutz.md and its English version
 // src/texte/en/privacy.md; .claude/rules/set-finder.md, „Auswahl im Fragment“: the fragment does not go to the server,
-// the privacy policy names it; .claude/rules/rechner.md, „Eingaben mitnehmen“, src/lib/rechner-uebergabe.ts: the inputs
-// of the calculators go along to the cord calculator and to the other language). Since 2 January 2027 (operator, M26
-// 26a) the paragraph on the calculators and the set finder says that some links pass on a choice or the reader's inputs
-// in the address, for example on the switch of language, to the cord calculator or to the set finder, and that they are
-// not sent to the server but can stand in the history of the browser (in the plural: inputs too, not only a choice). It
-// replaces every sentence from „Kommst du von …“ / "If you come to the set finder …", which named only the ways to the
-// set finder, also the supplement „über einen Link mit vorgewähltem Zweck“ / "through a link with a preselected purpose"
-// of the buying article. Rendered with the Astro container in German and English, no build, no browser:
+// the privacy policy names it, and once a choice came in the fragment the set finder writes every change back into it;
+// .claude/rules/rechner.md, „Eingaben mitnehmen“, src/lib/rechner-uebergabe.ts: the inputs of the calculators go along
+// to the cord calculator and to the other language). Since 2 January 2027 (operator, M26 26a, and its supplement of the
+// same day) the paragraph on the calculators and the set finder says that some links pass on a choice or the reader's
+// inputs in the address, for example on the switch of language, to the cord calculator or to the set finder, that in
+// the set finder a choice the reader has changed can stand in the address too, and that they are not sent to the server
+// but can stand in the history of the browser (in the plural: inputs too, not only a choice; in English "These details
+// …"). It replaces every sentence from „Kommst du von …“ / "If you come to the set finder …", which named only the ways
+// to the set finder, also the supplement „über einen Link mit vorgewähltem Zweck“ / "through a link with a preselected
+// purpose" of the buying article. Rendered with the Astro container in German and English, no build, no browser:
 // (1) the paragraph, word for word, the only paragraph of <main> that starts like it, with its two links (text and
-//     target); each of its two sentences of 2 January 2027 („Manche Links …“, „Sie werden nicht …“ / "Some links …",
-//     "They are not sent …") once on the page and once in the Markdown source; the earlier wordings of both lines of
-//     work gone, on the page and in the source: every sentence from „Kommst du von „Nach dem Feuerkurs““ (31 December
-//     2026: only „Nach dem Feuerkurs“; then one with only the page for left-handers, one with only the links with a
-//     purpose and one with both), their supplements („von der Seite für Linkshänder“, „über einen Link mit vorgewähltem
-//     Zweck“), their singular („steht deine Auswahl in der Adresse“, „Sie wird nicht an meinen Server“), and the date of
-//     31 December 2026;
+//     target); each of its three sentences of 2 January 2027 („Manche Links …“, „Im Set-Finder kann auch …“, „Sie werden
+//     nicht …“ / "Some links …", "In the set finder, …", "These details are not sent …") once on the page and once in the
+//     Markdown source; the earlier wordings of both lines of work gone, on the page and in the source: every sentence
+//     from „Kommst du von „Nach dem Feuerkurs““ (31 December 2026: only „Nach dem Feuerkurs“; then one with only the
+//     page for left-handers, one with only the links with a purpose and one with both), their supplements („von der
+//     Seite für Linkshänder“, „über einen Link mit vorgewähltem Zweck“), their singular („steht deine Auswahl in der
+//     Adresse“, „Sie wird nicht an meinen Server“), the English "They are not sent to my server" before the supplement,
+//     and the date of 31 December 2026;
 // (2) control of the links of the Markdown sources: every link to the set finder with a choice in the fragment (a
 //     fragment with „=“; a plain anchor such as `#sf-zweck` is none) in a Markdown source (src/content, src/texte), as
 //     `](…)`, `href="…"` or reference definition `[x]: …`, preselects a purpose and nothing else (`#zweck=` with a value
@@ -24,15 +27,15 @@
 //     that brings in the age group or the hand is a new way a choice comes into the address and fails here, so the
 //     privacy policy is checked with it;
 // (3) the day of „Stand“ / "Last updated": the paragraph right under that heading of the rendered page, in German a real
-//     day written out, in English the same day (derived from the German one), not before the sentence of 2 January 2027
+//     day written out, in English the same day (derived from the German one), not before the sentences of 2 January 2027
 //     it has to cover; and that day is 2 January 2027, in both languages („Stand dieser Datenschutzerklärung: 2. Januar
 //     2027.“ / "This privacy policy was last updated on 2 January 2027.", the English one the translation of the German,
 //     docs/glossar.md). A later change of the date changes `stand` below, too.
-// That the set finder reads the fragment and the language link carries it: setfinder.spec.ts; the links from „Nach dem
-// Feuerkurs“: nach-dem-feuerkurs.spec.ts; the box for left-handers: zielgruppe-linkshaender.test.ts and
-// zielgruppen.spec.ts; the purpose links of the buying article: kauf-aufbau.test.ts and kauf-artikel.spec.ts; the inputs
-// of the calculators in the address: rechner-uebergabe.test.ts and rechner-uebergabe.spec.ts; the sentence in
-// docs/glossar.md: links-naechste-seite.test.ts.
+// That the set finder reads the fragment, writes a changed choice back into it and the language link carries it:
+// setfinder.spec.ts; the links from „Nach dem Feuerkurs“: nach-dem-feuerkurs.spec.ts; the box for left-handers:
+// zielgruppe-linkshaender.test.ts and zielgruppen.spec.ts; the purpose links of the buying article: kauf-aufbau.test.ts
+// and kauf-artikel.spec.ts; the inputs of the calculators in the address: rechner-uebergabe.test.ts and
+// rechner-uebergabe.spec.ts; the sentences in docs/glossar.md: links-naechste-seite.test.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -81,7 +84,7 @@ const SEITEN: Record<Sprache, Fassung> = {
     pfad: 'datenschutz/',
     datei: 'texte/datenschutz.md',
     absatz:
-      'Die Rechner und der Set-Finder arbeiten direkt in deinem Browser. Deine Eingaben und deine Auswahl werden weder übertragen noch gespeichert. Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter, zum Beispiel beim Wechsel der Sprache, zum Schnur-Rechner oder zum Set-Finder. Sie werden nicht an meinen Server gesendet, können aber im Verlauf deines Browsers stehen.',
+      'Die Rechner und der Set-Finder arbeiten direkt in deinem Browser. Deine Eingaben und deine Auswahl werden weder übertragen noch gespeichert. Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter, zum Beispiel beim Wechsel der Sprache, zum Schnur-Rechner oder zum Set-Finder. Im Set-Finder kann auch deine geänderte Auswahl in der Adresse stehen. Sie werden nicht an meinen Server gesendet, können aber im Verlauf deines Browsers stehen.',
     beginn: 'Die Rechner und der Set-Finder ',
     links: [
       ['Rechner', 'rechner/'],
@@ -89,6 +92,7 @@ const SEITEN: Record<Sprache, Fassung> = {
     ],
     saetze: [
       'Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter, zum Beispiel beim Wechsel der Sprache, zum Schnur-Rechner oder zum Set-Finder.',
+      'Im Set-Finder kann auch deine geänderte Auswahl in der Adresse stehen.',
       'Sie werden nicht an meinen Server gesendet, können aber im Verlauf deines Browsers stehen.',
     ],
     alt: [
@@ -111,7 +115,7 @@ const SEITEN: Record<Sprache, Fassung> = {
     pfad: 'en/privacy/',
     datei: 'texte/en/privacy.md',
     absatz:
-      'The calculators and the set finder work directly in your browser. Your inputs and your choices are neither transmitted nor stored. Some links pass on a choice or your inputs in the page address, for example when you switch language or go to the cord calculator or the set finder. They are not sent to my server, but they can appear in your browser history.',
+      'The calculators and the set finder work directly in your browser. Your inputs and your choices are neither transmitted nor stored. Some links pass on a choice or your inputs in the page address, for example when you switch language or go to the cord calculator or the set finder. In the set finder, a choice you have changed can also appear in the address. These details are not sent to my server, but they can appear in your browser history.',
     beginn: 'The calculators and the set finder ',
     links: [
       ['calculators', 'en/calculators/'],
@@ -119,7 +123,8 @@ const SEITEN: Record<Sprache, Fassung> = {
     ],
     saetze: [
       'Some links pass on a choice or your inputs in the page address, for example when you switch language or go to the cord calculator or the set finder.',
-      'They are not sent to my server, but they can appear in your browser history.',
+      'In the set finder, a choice you have changed can also appear in the address.',
+      'These details are not sent to my server, but they can appear in your browser history.',
     ],
     alt: [
       'If you come to the set finder',
@@ -131,6 +136,7 @@ const SEITEN: Record<Sprache, Fassung> = {
       'through a link with a preselected purpose',
       'your choice is part of the page address',
       'It is not sent to my server',
+      'They are not sent to my server',
       '31 December 2026',
     ],
     stand: 'This privacy policy was last updated on 2 January 2027.',
@@ -182,7 +188,7 @@ const markdownDateien = () =>
 describe.each(['de', 'en'] as const)('%s privacy policy: choices and inputs in the address', (sprache) => {
   const soll = SEITEN[sprache];
 
-  it('(1) the paragraph on the calculators and the set finder says that some links pass on a choice or the inputs in the address (2 January 2027), word for word, once, with its two links; each of its sentences once; the earlier wordings and date gone', () => {
+  it('(1) the paragraph on the calculators and the set finder says that some links pass on a choice or the inputs in the address and that in the set finder a changed choice can stand there too (2 January 2027), word for word, once, with its two links; each of its sentences once; the earlier wordings and date gone', () => {
     const { main, adresse } = gerendert[sprache];
     const treffer = absaetze(main).filter((a) => text(a).startsWith(soll.beginn));
     expect(treffer.map(text), 'the paragraph, word for word, the only one that starts like it').toEqual([soll.absatz]);
@@ -277,7 +283,7 @@ const unter = (html: string, ueberschrift: string) => {
 };
 
 describe('(3) the day of „Stand“ / "Last updated": the same in both languages', () => {
-  it('the German day, written out, in the English version too; not before the sentence of 2 January 2027', () => {
+  it('the German day, written out, in the English version too; not before the sentences of 2 January 2027', () => {
     const de = unter(gerendert.de.main, 'Stand');
     const m = /^Stand dieser Datenschutzerklärung: (.+)\.$/.exec(de ?? '');
     expect(m, `German, under „Stand“: ${de}`).not.toBeNull();
@@ -286,7 +292,7 @@ describe('(3) the day of „Stand“ / "Last updated": the same in both language
     expect(unter(gerendert.en.main, 'Last updated'), 'English, under "Last updated"').toBe(
       `This privacy policy was last updated on ${tag!.englisch}.`,
     );
-    expect(tag!.zeit, 'not before the sentence it covers').toBeGreaterThanOrEqual(Date.UTC(2027, 0, 2));
+    expect(tag!.zeit, 'not before the sentences it covers').toBeGreaterThanOrEqual(Date.UTC(2027, 0, 2));
   });
 
   it('the day is 2 January 2027, in both languages', () => {

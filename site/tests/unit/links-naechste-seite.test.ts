@@ -13,8 +13,8 @@
 //     comparison, the other items unchanged; its link leads to the set finder of the language;
 // (3) each sentence once in its file, not in the front matter; docs/glossar.md pairs each German sentence with its
 //     English one (link words without the target), and so the other sentences of that approval: the line under the
-//     result of the set finder (27a), the paragraph on the calculators page (27b) and the sentence of the privacy policy
-//     (26a).
+//     result of the set finder (27a), the paragraph on the calculators page (27b) and the sentences of the privacy policy
+//     (26a and its supplement of the same day on the set finder).
 // The marker of the operator and the dates of the articles with this approval: betreiber-markierung.test.ts,
 // silent-bushcraft-hinweise.test.ts, winkel-striker.test.ts; the delivered pages: check-site (links and anchors),
 // email.spec.ts (the links of the Markdown versions), sprachen.spec.ts, ich-form.spec.ts.
@@ -185,6 +185,10 @@ describe('docs/glossar.md: the sentences of the approval of 2 January 2027', () 
     [
       'Manche Links geben eine Auswahl oder deine Eingaben in der Adresse der Seite weiter',
       'Some links pass on a choice or your inputs in the page address',
+    ],
+    [
+      'Im Set-Finder kann auch deine geänderte Auswahl in der Adresse stehen.',
+      'In the set finder, a choice you have changed can also appear in the address.',
     ],
   ])('„%s“ paired with its English one, once', (de, en) => {
     expect(paar(de, en)).toBe(1);
