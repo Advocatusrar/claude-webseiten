@@ -20,7 +20,7 @@ Zehn Schritte, zwei KI-Runden, die KI überschreibt nie den Text.
 2. **Rohfassung (du):** Schreiben, ohne zwischendurch zu korrigieren.
 3. **KI-Runde A (KI):** Nur Kommentare zu Reihenfolge, Verständlichkeit und offenen Leserfragen. Dazu eine Liste aller Zahlen, Produkte und Sicherheitsaussagen mit Absatznummer.
 4. **Ergänzen und umstellen (du):** In deinen Worten überarbeiten. Mehrwert gegenüber den vorhandenen Suchergebnissen prüfen. Was einen eigenen Vergleich oder neue Messungen braucht, wird ein eigener Artikel.
-5. **Fakten und Sicherheit (du):** Zahlen gegen Messprotokoll und JSON abgleichen. Quellen prüfen. Sicherheitsbaustein einsetzen. Kauflinks sichtbar am Link kennzeichnen und mit `rel="sponsored"` auszeichnen.
+5. **Fakten und Sicherheit (du):** Zahlen gegen Messprotokoll und JSON abgleichen. Quellen prüfen. Sicherheitsbaustein nur einsetzen, wo der Artikel ihn braucht. Er muss nicht in jedem Artikel und nicht auf jeder Seite stehen (Entscheidung vom 02.01.2027). Kauflinks sichtbar am Link kennzeichnen und mit `rel="sponsored"` auszeichnen.
 6. **KI-Runde B (KI):** Eine Sprachkorrektur als Änderungsliste (Stelle, alt, neu, Grund). Dopplungen und Widersprüche ebenfalls als Liste. Kontrolle mit `git diff --word-diff`.
 7. **Laut lesen (du):** Bei Anfänger- und Kinderthemen zusätzlich ein Testleser aus der Zielgruppe.
 8. **Englische Fassung (KI, dann du):** Englische Suchanfrage getrennt recherchieren. Mit festem Glossar übersetzen. Du liest gegen.
