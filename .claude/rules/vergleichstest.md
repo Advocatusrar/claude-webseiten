@@ -66,7 +66,8 @@ die Blöcke unter „Alle Maße“.
   und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.“ Das Ödland behält auf der Karte seinen
   Hinweis unter der Marke. Wo der Kinder-Artikel das Set mit dem Sharpal nennt, steht dazu: „Der Stab ist für den Sharpal
   eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“, auf „Nach dem Feuerkurs“: „Beim Silent Bushcraft XXXL ist
-  der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“
+  der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“ Ours Furtif XL +
+  Wildo-Striker: „Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.“ (Entscheidung vom 02.01.2027).
 - **Block „Eignung“** (Entscheidung des Betreibers vom 25.12.2026): Bei `ungeprueft` steht, was die Regeln des Betreibers aus
   den Messwerten ergeben; die Daten bleiben `ungeprueft`. Kinder: „Stablänge nach Alter“, „nach meiner Regel ab … Jahren lang
   genug“, mit dem jüngsten Alter aus `src/data/rechner.json`, dessen Mindestlänge die Gesamtlänge des Stabs erreicht
@@ -107,6 +108,9 @@ Die ausführliche Testmethode steht nur auf `/testmethode/` und `/en/test-method
 Überschrift und einen Satz mit Link. Die Sprungmarke `#so-testen-wir` (englisch `#how-i-test`) bleibt für alte Links.
 `tabelleNachUeberschrift()` in `src/lib/methode.ts` nutzt keine Seite; sie darf nur zusammen mit ihrem Test in
 `tests/unit/testmethode.test.ts` entfallen.
+
+**Textspalte** (Entscheidung vom 02.01.2027): Beide Seiten nutzen `container schmal` wie die Artikel, damit der Text bei
+gleicher Fensterbreite an derselben Stelle beginnt. Rechner, Vergleichstest und Set-Finder behalten den breiten Rahmen.
 
 **Überschrift der Seite** (Entscheidung vom 01.01.2027): Die H1 von `/testmethode/` lautet „So teste ich Feuerstahl und
 Striker“ (englisch „How I test ferro rods and strikers“). Menü, Brotkrume, Fußzeile und der Abschnitt im Vergleichstest

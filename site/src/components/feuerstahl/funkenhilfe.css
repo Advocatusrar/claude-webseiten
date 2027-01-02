@@ -136,6 +136,10 @@
 .fs-hilfe-praxis summary::marker {
   content: '';
 }
+/* The arrow before the number is the one of every collapsible block (global.css, .aufklapp). */
+.fs-hilfe-praxis summary::before {
+  margin-right: var(--space-3);
+}
 .fs-hilfe-praxis summary:focus {
   outline: 3px solid var(--fp-mark);
   outline-offset: 2px;
@@ -161,39 +165,8 @@
   color: var(--fp-inv);
   background: var(--fp-nr);
 }
-.fs-hilfe-praxis .fs-hilfe-zeichen {
-  margin-left: auto;
-  position: relative;
-  flex: 0 0 1.8rem;
-  height: 1.5rem;
-  color: var(--fp-mark);
-}
-.fs-hilfe-praxis .fs-hilfe-zeichen::before,
-.fs-hilfe-praxis .fs-hilfe-zeichen::after {
-  content: '';
-  position: absolute;
-  width: 0.9rem;
-  height: 0.15rem;
-  top: calc(50% - 0.075rem);
-  right: 0.16rem;
-  background: currentColor;
-  border-radius: 10px;
-}
-.fs-hilfe-praxis .fs-hilfe-zeichen::after {
-  transform: rotate(90deg);
-}
-.fs-hilfe-praxis [open] .fs-hilfe-zeichen::after {
-  display: none;
-}
 .fs-hilfe-praxis .fs-hilfe-inhalt {
   padding-bottom: 1.1rem;
-}
-@media (forced-colors: active) {
-  .fs-hilfe-praxis .fs-hilfe-zeichen::before,
-  .fs-hilfe-praxis .fs-hilfe-zeichen::after {
-    background: ButtonText;
-    forced-color-adjust: none;
-  }
 }
 .fs-hilfe-praxis {
   scroll-margin-block-start: var(--fs-sprungabstand, 6rem);

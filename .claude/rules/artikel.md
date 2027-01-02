@@ -92,7 +92,8 @@ oben; die Vorbereitungsgrafik nennt sie kurz, andere Stellen verlinken den Siche
 Vorbereitungsgrafik und beschriftetes Foto kommen aus `src/components/feuerstahl/`. Nach dem ersten Abschnitt steht die
 nummerierte Anleitung „Feuerstahl benutzen: Schritt für Schritt“ („How to use a ferro rod: step by step“), alles sichtbar,
 direkt dahinter die Fehlersuche „Wo hakt es?“, dann „Was ist grundsätzlich …“; eine Checkliste gibt es in diesem Artikel
-nicht (01.01.2027). Die Fehlersuche verlinkt „Schritt 1“ der Anleitung. Über den Schritten steht neben dem
+nicht (01.01.2027). Die Fehlersuche verlinkt „Schritt 1“ der Anleitung. Ihre Fälle zeigen vor der Nummer denselben Pfeil wie alle anderen
+Aufklapper, aus einer Regel in `global.css`, kein Plus und Minus (02.01.2027). Über den Schritten steht neben dem
 Sicherheitscheck, dass Kinder zuerst ohne Zunder üben, mit Link auf den Ablauf im Kinderartikel (01.01.2027).
 Wer in „Feuerstahl richtig benutzen“ die H2 des ersten Abschnitts, zur Anleitung, zu den Grundlagen, zum Zunder oder zur
 Sicherheit ändert, zieht die Anker in `Praxis.astro`, `Funkenhilfe.astro`, `src/lib/sprungknoepfe.ts` und

@@ -1988,8 +1988,9 @@ legend {
 }
 
 /* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator, details of a
-   product page or of the test method, a long source list. The summary is the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
-   page's own table scroll region and stacking. */
+   product page or of the test method, a long source list. The summary is the button, at least 44 px high; its arrow is
+   drawn with borders (no icon file, no script), the same on the cases of the troubleshooting in an article
+   (funkenhilfe.css). The content keeps the page's own table scroll region and stacking. */
 .aufklapp {
   margin: var(--space-4) 0 0;
   border: 1px solid var(--border-strong);
@@ -2026,7 +2027,8 @@ legend {
 }
 
 .aufklapp > summary::before,
-.mess-aufklapp > summary::before {
+.mess-aufklapp > summary::before,
+.fs-hilfe-detail > summary::before {
   content: '';
   flex: none;
   width: 0.5rem;
@@ -2037,7 +2039,8 @@ legend {
 }
 
 .aufklapp[open] > summary::before,
-.mess-aufklapp[open] > summary::before {
+.mess-aufklapp[open] > summary::before,
+.fs-hilfe-detail[open] > summary::before {
   transform: rotate(45deg);
 }
 
